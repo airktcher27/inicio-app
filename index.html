@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es" data-tema="oscuro" data-paleta="oceano">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1e1e1e">
+  <title>Inicio</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icono-192.png">
+  <script>
+    // Aplica el tema antes de pintar para que no parpadee. "negro" es el oscuro con fondo negro puro (OLED).
+    try {
+      const a = JSON.parse(localStorage.getItem("inicio:apariencia") || "{}");
+      const raiz = document.documentElement;
+      raiz.dataset.tema = a.tema === "claro" ? "claro" : a.tema === "oscuro" || a.tema === "negro" ? "oscuro"
+        : (matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro");
+      if (a.tema === "negro") {
+        raiz.dataset.negro = "";
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", "#000000");
+      }
+      if (a.paleta) raiz.dataset.paleta = a.paleta;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca"><span class="marca-icono" aria-hidden="true">⌂</span><span class="marca-texto">Inicio</span></div>
+    <div class="espaciador"></div>
+    <button id="boton-actualizar" class="boton fantasma estado-sync" data-estado="sincronizado" title="Traer lo último de tus apps">
+      <span class="punto"></span><span class="texto">Al día</span>
+    </button>
+    <button id="boton-montos" class="boton boton-icono" aria-pressed="false" title="Ocultar montos" aria-label="Ocultar montos"></button>
+    <button id="boton-ajustes" class="boton boton-icono" title="Ajustes" aria-label="Ajustes">⚙︎</button>
+  </header>
+
+  <main>
+    <div id="avisos"></div>
+    <section class="portada-inicio">
+      <h1 id="saludo">Hola</h1>
+      <p id="fecha-hoy" class="fecha-hoy"></p>
+      <div id="cuentas" class="cuentas"></div>
+    </section>
+    <div id="tablero" class="tablero"></div>
+  </main>
+
+  <!-- Ajustes -->
+  <dialog id="dialogo-ajustes">
+    <div class="dialogo-cuerpo">
+      <h2>Ajustes</h2>
+      <div class="ajustes-seccion">
+        <h3>Tema <span class="sutil">(en este dispositivo)</span></h3>
+        <div class="segmentado" id="opciones-tema">
+          <button type="button" data-tema="auto">Automático</button>
+          <button type="button" data-tema="claro">Claro</button>
+          <button type="button" data-tema="oscuro">Oscuro</button>
+          <button type="button" data-tema="negro">Negro</button>
+        </div>
+      </div>
+      <div class="ajustes-seccion">
+        <h3>Paleta</h3>
+        <div class="paletas" id="opciones-paleta"></div>
+      </div>
+      <div class="ajustes-seccion">
+        <h3>Saludo</h3>
+        <label class="campo" style="max-width:260px"><span>Tu nombre</span><input type="text" id="campo-nombre" autocomplete="given-name"></label>
+      </div>
+      <div class="ajustes-seccion">
+        <h3>Tarjetas</h3>
+        <p class="info-sync">Elige cuáles ver y en qué orden.</p>
+        <ul class="lista-orden" id="orden-tarjetas"></ul>
+      </div>
+      <div class="ajustes-seccion">
+        <h3>Sincronización de Inicio</h3>
+        <p class="info-sync" id="info-sync"></p>
+        <div class="botones-fila" id="botones-sync"></div>
+      </div>
+      <p class="ayuda" style="color:var(--texto-3);font-size:12px;margin:0">Inicio · versión <span id="version"></span></p>
+    </div>
+    <div class="dialogo-pie"><button type="button" class="boton primario" data-cerrar>Listo</button></div>
+  </dialog>
+
+  <!-- Acceso directo -->
+  <dialog id="dialogo-acceso">
+    <form method="dialog" id="form-acceso">
+      <div class="dialogo-cuerpo">
+        <h2 id="titulo-acceso">Nuevo acceso</h2>
+        <div class="fila-campos fila-icono">
+          <label class="campo"><span>Ícono</span><input type="text" name="icono" maxlength="4" placeholder="🔗"></label>
+          <label class="campo"><span>Nombre</span><input type="text" name="nombre" required maxlength="40"></label>
+        </div>
+        <label class="campo"><span>Dirección</span><input type="text" name="url" required inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…">
+          <div class="ayuda">Para tus apps puedes escribir solo la carpeta, p. ej. <code>../gym-app/</code>.</div></label>
+        <p class="error-form" id="error-acceso"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton peligro izquierda oculto" id="borrar-acceso">Borrar</button>
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Cuenta regresiva -->
+  <dialog id="dialogo-cuenta">
+    <form method="dialog" id="form-cuenta">
+      <div class="dialogo-cuerpo">
+        <h2 id="titulo-cuenta">Nueva cuenta regresiva</h2>
+        <div class="fila-campos fila-icono">
+          <label class="campo"><span>Ícono</span><input type="text" name="icono" maxlength="4" placeholder="⏳"></label>
+          <label class="campo"><span>¿Para qué?</span><input type="text" name="nombre" required maxlength="50" placeholder="Fin de semestre"></label>
+        </div>
+        <label class="campo" style="max-width:220px"><span>Fecha</span><input type="date" name="fecha" required></label>
+        <p class="error-form" id="error-cuenta"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton peligro izquierda oculto" id="borrar-cuenta">Borrar</button>
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Conectar con GitHub -->
+  <dialog id="dialogo-conectar">
+    <form method="dialog" id="form-conectar">
+      <div class="dialogo-cuerpo">
+        <h2>Conectar Inicio con GitHub</h2>
+        <p class="info-sync">Solo guarda lo propio de Inicio (accesos, cuentas regresivas, tarjetas y paleta) para tenerlo igual en el PC y en el celular. Lo de tus otras apps se lee de ellas, no se copia aquí.</p>
+        <div class="fila-campos">
+          <label class="campo"><span>Tu usuario de GitHub</span><input type="text" name="usuario" required autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+          <label class="campo"><span>Repo de datos (privado)</span><input type="text" name="repo" required value="inicio-datos" autocapitalize="off" spellcheck="false"></label>
+        </div>
+        <label class="campo"><span>Token (fine-grained)</span><input type="password" name="token" required autocomplete="off" spellcheck="false">
+          <div class="ayuda" id="ayuda-token">Con permiso <b>Contents: Read and write</b> sobre <code>inicio-datos</code>.</div></label>
+        <p class="ayuda" style="font-size:12.5px;color:var(--texto-3)">Después te pido la contraseña de cifrado.</p>
+        <p class="error-form" id="error-conectar"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario" value="ok" id="boton-conectar-ok">Conectar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Contraseña de cifrado -->
+  <dialog id="dialogo-desbloquear">
+    <form method="dialog" id="form-desbloquear">
+      <div class="dialogo-cuerpo">
+        <h2 id="titulo-contrasena">Escribe tu contraseña de cifrado</h2>
+        <p class="info-sync" id="texto-contrasena"></p>
+        <label class="campo"><span>Contraseña</span><input type="password" name="contrasena" required autocomplete="current-password"></label>
+        <label class="campo oculto" id="repetir-contrasena"><span>Repítela</span><input type="password" name="repetir" autocomplete="new-password"></label>
+        <p class="ayuda" style="font-size:12.5px;color:var(--texto-3)">Queda guardada de forma protegida en este dispositivo: no se vuelve a pedir.</p>
+        <p class="error-form" id="error-desbloquear"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton" data-cerrar>Ahora no</button>
+        <button type="submit" class="boton primario">Listo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

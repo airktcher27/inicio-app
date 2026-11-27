@@ -1,0 +1,39 @@
+// Copia sin conexión de Inicio. También guarda los módulos que Inicio usa de tus otras apps
+// (…/semestre-app/js/calculos.js, …/finanzas-app/ledger.js…), para que las tarjetas abran sin internet.
+const CACHE = "inicio-v0.1.0";
+const ARCHIVOS = [
+  "./", "index.html", "css/estilos.css",
+  "js/app.js", "js/nucleo.js", "js/fuentes.js", "js/registros.js",
+  "js/tarjetas/semestre.js", "js/tarjetas/finanzas.js", "js/tarjetas/gym.js", "js/tarjetas/biblioteca.js",
+  "js/comun/sync.js", "js/comun/crypto.js", "js/comun/github.js", "js/comun/merge.js",
+  "js/comun/store.js", "js/comun/errors.js", "js/comun/documento.js",
+  "manifest.webmanifest", "img/icono.svg", "img/icono-192.png",
+];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+});
+
+// Todas tus apps comparten el mismo origen (airktcher27.github.io): solo se borran las cachés viejas de ESTA app.
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k.startsWith("inicio-")).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+  );
+});
+
+// Siempre pregunta primero a la red (así una versión nueva llega al recargar); sin conexión, usa la copia.
+self.addEventListener("fetch", (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== location.origin) return; // GitHub: nunca se guarda aquí
+  e.respondWith(
+    fetch(e.request.url, { cache: "no-cache" })
+      .then((r) => {
+        if (r.ok) {
+          const copia = r.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copia));
+        }
+        return r;
+      })
+      .catch(() => caches.match(e.request, { ignoreSearch: true }))
+  );
+});
