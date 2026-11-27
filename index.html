@@ -42,8 +42,114 @@
       <p id="fecha-hoy" class="fecha-hoy"></p>
       <div id="cuentas" class="cuentas"></div>
     </section>
+    <div class="buscador">
+      <input type="search" id="campo-buscar" placeholder="Buscar en todas tus apps…  ( / )" autocomplete="off" spellcheck="false" aria-label="Buscar en todas tus apps">
+      <div id="resultados" class="resultados oculto" role="region" aria-live="polite"></div>
+    </div>
     <div id="tablero" class="tablero"></div>
   </main>
+
+  <button type="button" id="boton-agregar" class="boton-flotante" aria-label="Acción rápida" title="Acción rápida (N)">＋</button>
+
+  <!-- Menú de acciones rápidas -->
+  <dialog id="dialogo-menu" class="dialogo-chico">
+    <div class="dialogo-cuerpo">
+      <h2>Agregar rápido</h2>
+      <div id="menu-acciones" class="menu-acciones"></div>
+    </div>
+  </dialog>
+
+  <!-- Tarea (Semestre) -->
+  <dialog id="dialogo-tarea">
+    <form method="dialog" id="form-tarea">
+      <div class="dialogo-cuerpo">
+        <h2>Tarea nueva <span class="sutil">· Semestre</span></h2>
+        <label class="campo"><span>¿Qué hay que hacer?</span><input type="text" name="titulo" required maxlength="200" autocomplete="off"></label>
+        <label class="campo"><span>¿Cuándo?</span><input type="text" name="cuando" placeholder="mañana, viernes 3pm, 15 dic…" autocomplete="off">
+          <div class="ayuda"><span id="vista-fecha">Sin fecha</span></div></label>
+        <div class="atajos-fecha">
+          <button type="button" class="boton boton-chico" data-cuando="hoy">Hoy</button>
+          <button type="button" class="boton boton-chico" data-cuando="mañana">Mañana</button>
+          <button type="button" class="boton boton-chico" data-cuando="">Sin fecha</button>
+        </div>
+        <div class="fila-campos">
+          <label class="campo"><span>Lista o materia</span><select name="destino"></select></label>
+          <label class="campo"><span>Prioridad</span><select name="prioridad">
+            <option value="1">Prioridad 1</option><option value="2">Prioridad 2</option><option value="3">Prioridad 3</option><option value="4">Sin prioridad</option>
+          </select></label>
+        </div>
+        <p class="error-form" id="error-tarea"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario">Agregar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Gasto o ingreso (Finanzas) -->
+  <dialog id="dialogo-gasto">
+    <form method="dialog" id="form-gasto">
+      <div class="dialogo-cuerpo">
+        <h2>Movimiento <span class="sutil">· Finanzas</span></h2>
+        <input type="hidden" name="tipo" value="gasto">
+        <div class="segmentado ancho" id="tipo-mov">
+          <button type="button" data-tipo="gasto" aria-pressed="true">Gasto</button>
+          <button type="button" data-tipo="ingreso" aria-pressed="false">Ingreso</button>
+        </div>
+        <div class="fila-campos" style="margin-top:12px">
+          <label class="campo"><span>Monto</span><input type="text" name="monto" required inputmode="decimal" autocomplete="off" placeholder="0"></label>
+          <label class="campo"><span>Cuenta</span><select name="cuenta"></select></label>
+        </div>
+        <div class="fila-campos">
+          <label class="campo"><span>Categoría</span><select name="categoria"></select></label>
+          <label class="campo"><span>Fecha</span><input type="date" name="fecha" required></label>
+        </div>
+        <label class="campo"><span>Nota (opcional)</span><input type="text" name="nota" maxlength="120" autocomplete="off"></label>
+        <p class="error-form" id="error-gasto"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario">Anotar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Comida (Gym) -->
+  <dialog id="dialogo-comida">
+    <form method="dialog" id="form-comida">
+      <div class="dialogo-cuerpo">
+        <h2>Comida <span class="sutil">· Gym, hoy</span></h2>
+        <div class="fila-campos">
+          <label class="campo"><span>Momento</span><select name="momento"></select></label>
+          <label class="campo"><span>¿Qué comiste?</span><select name="que"></select></label>
+        </div>
+        <label class="campo" id="campo-cantidad" style="max-width:220px"><span>Cantidad (<span id="unidad-cantidad">gramos</span>)</span><input type="text" name="cantidad" inputmode="decimal" autocomplete="off"></label>
+        <p class="vista-comida" id="vista-comida"></p>
+        <p class="error-form" id="error-comida"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario">Anotar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Peso (Gym) -->
+  <dialog id="dialogo-peso" class="dialogo-chico">
+    <form method="dialog" id="form-peso">
+      <div class="dialogo-cuerpo">
+        <h2>Peso de hoy <span class="sutil">· Gym</span></h2>
+        <label class="campo" style="max-width:200px"><span>Kilos</span><input type="text" name="peso" required inputmode="decimal" autocomplete="off"></label>
+        <p class="ayuda sutil" id="nota-peso" style="font-size:12.5px;margin:0"></p>
+        <p class="error-form" id="error-peso"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario">Guardar</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Ajustes -->
   <dialog id="dialogo-ajustes">
@@ -70,6 +176,14 @@
         <h3>Tarjetas</h3>
         <p class="info-sync">Elige cuáles ver y en qué orden.</p>
         <ul class="lista-orden" id="orden-tarjetas"></ul>
+      </div>
+      <div class="ajustes-seccion">
+        <h3>Notificaciones <span class="sutil">(en este dispositivo)</span></h3>
+        <p class="info-sync" id="info-avisos"></p>
+        <label class="casilla"><input type="checkbox" id="aviso-tareas"> Tareas con recordatorio, a su hora</label>
+        <label class="casilla"><input type="checkbox" id="aviso-resumen"> Resumen del día con lo urgente, desde las
+          <select id="hora-resumen" class="selector-chico"></select></label>
+        <div class="botones-fila" id="botones-avisos"></div>
       </div>
       <div class="ajustes-seccion">
         <h3>Sincronización de Inicio</h3>

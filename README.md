@@ -3,7 +3,19 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.1.0 · Fase 1 (panel)**
+**Versión 0.2.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.2.0**
+- **Acciones rápidas** (botón ＋ abajo a la derecha, o la tecla **N** en el PC):
+  - **Tarea** para Semestre, con la fecha escrita en palabras como en la app (“mañana”, “viernes 3pm”, “15 dic”), lista o materia y prioridad.
+  - **Gasto o ingreso** para Finanzas: monto, cuenta, categoría, fecha y nota. Recuerda la última cuenta y categoría.
+  - **Comida** para Gym: un alimento con sus gramos o una de tus comidas guardadas, con las calorías y la proteína antes de anotarla.
+  - **Peso** de hoy para Gym (si ya había uno hoy, lo reemplaza).
+  - **Marcar tareas como hechas** tocando el círculo en la tarjeta de Semestre, con *Deshacer*.
+- **Buscador global** (tecla **/** en el PC): tareas y materias, movimientos (también por monto: escribe `25500`), deudas y cuentas,
+  alimentos, comidas guardadas y ejercicios, libros, accesos directos y cuentas regresivas. Flechas y Enter para moverte.
+- **Notificaciones** (Ajustes → Notificaciones): las tareas con recordatorio a su hora y un resumen del día con lo urgente,
+  desde la hora que elijas. Como en Semestre, llegan con Inicio abierto o instalado: sin servidor no hay avisos con la página cerrada.
 
 - **Saludo** con el día y la fecha, y **cuentas regresivas** a las fechas que elijas (tócalas para editarlas).
 - **Hoy:** tus clases (con la que está pasando *ahora*), las tareas del día, pagos o cortes de tarjeta, deudas que vencen hoy y si ya entrenaste.
@@ -30,6 +42,15 @@ en los datos de otra app: lo que baja de GitHub se mezcla solo en memoria para m
 - Al abrir Inicio se muestra al instante lo guardado en el dispositivo; si pasaron más de 5 minutos, trae lo último de GitHub.
   El botón de arriba a la derecha lo hace cuando quieras.
 
+## Cómo escriben las acciones rápidas
+
+Es lo único en que Inicio toca otra app. Escribe en la base de esa app con **el mismo formato que usa la propia app**
+y la sube a **su** repo con **su** token y la clave que esa app guardó en este dispositivo (sirve aunque cada app tenga un token distinto).
+Usa el mismo motor de sincronización (`comun/`): baja lo último, mezcla registro por registro y sube.
+
+- Si la app no está conectada o no tiene la contraseña en este dispositivo, el cambio queda guardado aquí y se sube la próxima vez que la abras.
+- Por seguridad, si el archivo remoto se cifró con otra contraseña o tiene un formato viejo, Inicio **no sube nada**: lo hace la app al abrirla.
+
 ## Publicarla (una sola vez)
 
 1. En GitHub crea el repo **público** `inicio-app` y sube todo el contenido de esta carpeta.
@@ -50,8 +71,11 @@ js/app.js            arranque, tablero, ajustes, accesos y cuentas regresivas
 js/nucleo.js         estado, fechas y montos
 js/fuentes.js        lee la base local y el repo de cada app (solo lectura)
 js/registros.js      lo propio de Inicio partido en registros
+js/escritura.js      escribe y sube a otra app (acciones rápidas)
+js/acciones.js       formularios de tarea, gasto, comida y peso
+js/buscador.js       buscador global
+js/avisos.js         notificaciones
 js/tarjetas/         semestre.js · finanzas.js · gym.js · biblioteca.js (resumen, agenda y recordatorios de cada app)
 js/comun/            el módulo común de sincronización (idéntico en todas las apps)
 ```
 
-Para la Fase 2 quedan: acciones rápidas (añadir o marcar tareas, gasto rápido, comida y peso), buscador global y notificaciones.

@@ -24,7 +24,10 @@ export async function resumir(lectura, { hoy }) {
   }).filter(Boolean);
   const deseos = todas.filter((e) => e.deseo).length;
   const inv = nucleo.estado.inventario;
-  return { leyendo, terminados, rutas, deseos, anio, inventario: inv ? { savedAt: inv.savedAt || inv.recibido || null } : null };
+  const ESTADOS = { leyendo: "Leyendo", "por-leer": "Por leer", terminado: "Terminado", abandonado: "Abandonado" };
+  const buscables = todas.map((e) => ({ titulo: e.titulo, texto: `${e.titulo} ${(e.autores || []).join(" ")} ${e.categoria || ""} ${e.materia || ""}`,
+    detalle: [(e.autores || []).join(", "), ESTADOS[e.estado] || (e.soloDeseo ? "Deseo" : ""), e.enPapel ? "papel" : "", e.digitales?.length ? (e.enLector ? "en el lector" : "digital") : ""].filter(Boolean).join(" · ") }));
+  return { leyendo, terminados, rutas, deseos, anio, inventario: inv ? { savedAt: inv.savedAt || inv.recibido || null } : null, buscables };
 }
 
 export function pintar(m) {

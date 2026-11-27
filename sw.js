@@ -1,9 +1,9 @@
 // Copia sin conexión de Inicio. También guarda los módulos que Inicio usa de tus otras apps
 // (…/semestre-app/js/calculos.js, …/finanzas-app/ledger.js…), para que las tarjetas abran sin internet.
-const CACHE = "inicio-v0.1.0";
+const CACHE = "inicio-v0.2.0";
 const ARCHIVOS = [
   "./", "index.html", "css/estilos.css",
-  "js/app.js", "js/nucleo.js", "js/fuentes.js", "js/registros.js",
+  "js/app.js", "js/nucleo.js", "js/fuentes.js", "js/registros.js", "js/escritura.js", "js/acciones.js", "js/buscador.js", "js/avisos.js",
   "js/tarjetas/semestre.js", "js/tarjetas/finanzas.js", "js/tarjetas/gym.js", "js/tarjetas/biblioteca.js",
   "js/comun/sync.js", "js/comun/crypto.js", "js/comun/github.js", "js/comun/merge.js",
   "js/comun/store.js", "js/comun/errors.js", "js/comun/documento.js",
@@ -35,5 +35,17 @@ self.addEventListener("fetch", (e) => {
         return r;
       })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
+  );
+});
+
+// Tocar una notificación abre Inicio (o la trae al frente si ya está abierta).
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const destino = new URL("./", self.registration.scope).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ventanas) => {
+      const abierta = ventanas.find((v) => v.url.startsWith(destino));
+      return abierta ? abierta.focus() : self.clients.openWindow(destino);
+    })
   );
 });

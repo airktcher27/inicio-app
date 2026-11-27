@@ -50,7 +50,16 @@ export async function resumir(lectura, { hoy, ahora }) {
 
   const hoyEntreno = porFecha.get(hoy) || [];
   const quedanDias = 7 - ((deISO(hoy).getDay() + 6) % 7) - 1; // días después de hoy en la semana
+  const alimentos = (d.alimentos || []).map((x) => ({ id: x.id, nombre: x.nombre, modo: x.modo, unidad: x.unidad, kcal: x.kcal, proteina: x.proteina, porcion: x.porcion }))
+    .sort((x, y) => x.nombre.localeCompare(y.nombre, "es"));
+  const plantillas = (d.plantillas || []).map((p) => ({ id: p.id, nombre: p.nombre, items: p.items || [] })).sort((x, y) => x.nombre.localeCompare(y.nombre, "es"));
+  const buscables = [
+    ...alimentos.map((x) => ({ titulo: x.nombre, texto: x.nombre, detalle: `Alimento · ${x.kcal} kcal y ${x.proteina} g de proteína por ${x.modo === "unidad" ? "unidad" : "100 g"}`, hash: "" })),
+    ...plantillas.map((p) => ({ titulo: p.nombre, texto: p.nombre, detalle: "Comida guardada", hash: "" })),
+    ...(d.dias || []).flatMap((dia) => (dia.ejercicios || []).map((e) => ({ titulo: e.nombre, texto: `${e.nombre} ${dia.nombre}`, detalle: `Ejercicio · ${dia.nombre}`, hash: "" }))),
+  ];
   return {
+    alimentos, plantillas, buscables, pesoHoy: (d.cuerpo || []).find((m) => m.fecha === hoy)?.id || null,
     hoy, ahora, meta, semana, enSemana, racha, enCurso: enCurso ? { nombre: nombreDia.get(enCurso.diaId) || "Entrenamiento", inicio: enCurso.inicio } : null,
     hoyEntreno, quedanDias,
     comida: { kcal, proteina, metaKcal: Number(a.metaKcal) || null, metaProteina: Number(a.metaProteina) || null, registros: comidasHoy.length },

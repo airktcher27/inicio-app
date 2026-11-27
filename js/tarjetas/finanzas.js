@@ -68,7 +68,23 @@ export async function resumir(lectura, { hoy }) {
     return { nombre: (g.name && g.name.trim()) || acc.name, moneda: acc.currency, meta: monthly, aporte: m.aportes, saldo: balances.get(acc.id) || 0 };
   });
 
-  return { hayCuentas: accounts.length > 0, net, monedas, totales, presupuesto, tarjetas, deudas, metas, deudaTotales: debtTot, hoy };
+  // Para las acciones rápidas y el buscador.
+  const cuentas = accounts.filter((a) => !a.archived).map((a) => ({ id: a.id, nombre: a.name, moneda: a.currency, tipo: a.type }));
+  const categorias = live(all, "categorias").filter((c) => !c.archived).sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.name.localeCompare(b.name, "es"))
+    .map((c) => ({ id: c.id, nombre: c.name, tipo: c.kind }));
+  const TIPOS = { gasto: "Gasto", ingreso: "Ingreso", transferencia: "Transferencia" };
+  const buscables = [
+    ...realMovs.map((m) => {
+      const a = accById.get(m.accountId);
+      const cat = cats.get(m.categoryId)?.name || "";
+      return { titulo: m.note || cat || TIPOS[m.kind] || "Movimiento", texto: `${m.note || ""} ${cat} ${a?.name || ""}`, monto: m.amount, moneda: a?.currency || "COP",
+        detalle: [TIPOS[m.kind] || "", fechaRelativa(m.date, hoy), a?.name || ""].filter(Boolean).join(" · "), fecha: m.date };
+    }).sort((x, y) => y.fecha.localeCompare(x.fecha)),
+    ...debts.map((x) => ({ titulo: `${x.dir === "debo" ? "Le debes a" : "Te debe"} ${x.person}`, texto: `${x.person} ${x.note || ""}`, monto: x.amount, moneda: x.currency,
+      detalle: `Deuda · ${L.debtIsDone(x, abonos) ? "saldada" : "pendiente"}` })),
+    ...accounts.map((a) => ({ titulo: a.name, texto: a.name, detalle: "Cuenta", monto: balances.get(a.id) || 0, moneda: a.currency })),
+  ];
+  return { hayCuentas: accounts.length > 0, net, monedas, totales, presupuesto, tarjetas, deudas, metas, deudaTotales: debtTot, hoy, cuentas, categorias, buscables };
 }
 
 const barra = (pct, estado = "") => `<div class="pista"><div class="relleno ${estado}" style="width:${Math.min(1, Math.max(0, pct)) * 100}%"></div></div>`;

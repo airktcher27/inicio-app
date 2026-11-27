@@ -57,13 +57,28 @@ export async function resumir(lectura, { hoy }) {
   let papa = null;
   try { papa = calc.papaConEnCurso(semestres, notaAprobacion); } catch {}
 
-  return { semestre: s ? { nombre: s.nombre, archivado: !!s.archivado } : null, vencidas, deHoy, proximas, evaluaciones, clasesHoy, materias, promedio: resumenSem?.promedio ?? null, papa, hoy };
+  // Para las acciones rápidas: a dónde puede ir una tarea nueva.
+  const destinos = [
+    { valor: JSON.stringify({ tipo: "bandeja" }), nombre: "Bandeja de entrada", grupo: "" },
+    ...[...listas.values()].map((l) => ({ valor: JSON.stringify({ tipo: "lista", id: l.id }), nombre: `# ${l.nombre}`, grupo: "Mis listas" })),
+    ...(listas.has("personal") ? [] : [{ valor: JSON.stringify({ tipo: "lista", id: "personal" }), nombre: "# Personal", grupo: "Mis listas" }]),
+    ...(s && !s.archivado ? (s.materias || []).filter((m) => !m.cancelada).map((m) => ({ valor: JSON.stringify({ tipo: "materia", semestreId: s.id, id: m.id }), nombre: `● ${m.nombre}`, grupo: `Materias ${s.nombre}` })) : []),
+  ];
+  // Para el buscador y los avisos a la hora del recordatorio.
+  const buscables = [
+    ...(d.tareas || []).map((t) => ({ titulo: t.titulo || "(sin título)", texto: `${t.titulo || ""} ${t.descripcion || ""}`,
+      detalle: [t.hecha ? "Hecha" : "Tarea", t.fecha ? fechaRelativa(t.fecha, hoy) : "", destino(t).nombre].filter(Boolean).join(" · "), hecha: !!t.hecha, hash: "#tareas" })),
+    ...semestres.flatMap((x) => (x.materias || []).map((m) => ({ titulo: m.nombre, texto: `${m.nombre} ${m.codigo || ""} ${m.docente || ""}`, detalle: `Materia · ${x.nombre}`, hash: "#notas" }))),
+  ];
+  const conRecordatorio = pendientes.filter((t) => t.fecha && t.recordatorio !== null && t.recordatorio !== undefined)
+    .map((t) => ({ id: t.id, titulo: t.titulo, fecha: t.fecha, hora: t.hora, recordatorio: t.recordatorio }));
+  return { semestre: s ? { nombre: s.nombre, archivado: !!s.archivado } : null, vencidas, deHoy, proximas, evaluaciones, clasesHoy, materias, promedio: resumenSem?.promedio ?? null, papa, hoy, destinos, buscables, conRecordatorio };
 }
 
 function filaTarea(t, hoy, { mostrarFecha = true } = {}) {
   const cuando = [mostrarFecha && t.fecha ? fechaRelativa(t.fecha, hoy) : "", t.hora ? horaBonita(t.hora) : ""].filter(Boolean).join(", ");
   return `<li class="fila-tarea">
-    <span class="circulo" style="--p:${PRIORIDAD[t.prioridad] || PRIORIDAD[4]}"></span>
+    <button type="button" class="circulo" style="--p:${PRIORIDAD[t.prioridad] || PRIORIDAD[4]}" data-completar="${escapar(t.id)}" aria-label="Completar: ${escapar(t.titulo || "tarea")}" title="Marcar como hecha"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.3l2.6 2.6L12 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <span class="fila-texto"><span class="fila-titulo">${escapar(t.titulo || "(sin título)")}</span>
       <span class="fila-meta">${cuando ? `<span class="${t.fecha < hoy ? "vencida" : ""}">${escapar(cuando)}</span>` : ""}<span style="color:${t.dest.color}">${t.dest.simbolo} ${escapar(t.dest.nombre)}</span></span></span>
   </li>`;

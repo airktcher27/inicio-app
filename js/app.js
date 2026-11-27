@@ -11,6 +11,9 @@ import * as semestre from "./tarjetas/semestre.js";
 import * as finanzas from "./tarjetas/finanzas.js";
 import * as gym from "./tarjetas/gym.js";
 import * as biblioteca from "./tarjetas/biblioteca.js";
+import { iniciarAcciones, abrirMenu, abrirAccion, completarTarea } from "./acciones.js";
+import { buscar, pintarResultados } from "./buscador.js";
+import { estadoPermiso, pedirPermiso, ajustesAvisos, guardarAjustesAvisos, revisarAvisos, probarAviso } from "./avisos.js";
 
 const MODULOS = { semestre, finanzas, gym, biblioteca };
 const TARJETAS = {
@@ -172,6 +175,20 @@ async function leerTodas({ remoto = false } = {}) {
   try { return await leyendo; } finally { leyendo = null; }
 }
 
+// Relee una sola app (después de una acción rápida).
+async function leerUna(id) {
+  const x = (lecturas[id] ||= {});
+  try {
+    x.lectura = await leerApp(id);
+    x.error = null;
+    x.modelo = x.lectura.existe ? await MODULOS[id].resumir(x.lectura, { hoy: hoyISO(), ahora: Date.now() }) : null;
+  } catch (e) {
+    console.error(id, e);
+    x.error = e.message || String(e);
+  }
+  pintarTablero();
+}
+
 function pintarBotonActualizar(forzado) {
   const b = $("#boton-actualizar");
   const fallos = Object.values(lecturas).some((x) => x.lectura?.remoto && !x.lectura.remoto.ok);
@@ -282,14 +299,18 @@ function recordatoriosSistema() {
   return r;
 }
 
-function tarjetaRecordatorios() {
+function listaRecordatorios() {
   const r = [...recordatoriosSistema()];
   for (const id of Object.keys(MODULOS)) {
     const m = lecturas[id]?.modelo;
     if (!m) continue;
     try { r.push(...MODULOS[id].recordatorios(m)); } catch (e) { console.error(e); }
   }
-  r.sort((a, b) => ESTADO_ORDEN[a.nivel] - ESTADO_ORDEN[b.nivel] || (a.orden ?? 99) - (b.orden ?? 99));
+  return r.sort((a, b) => ESTADO_ORDEN[a.nivel] - ESTADO_ORDEN[b.nivel] || (a.orden ?? 99) - (b.orden ?? 99));
+}
+
+function tarjetaRecordatorios() {
+  const r = listaRecordatorios();
   const cuerpo = r.length
     ? `<ul class="filas">${r.map((x) => `<li class="fila-recordatorio" data-nivel="${x.nivel}">
         <span class="icono-nivel" aria-hidden="true">${x.nivel === "alerta" ? "!" : x.nivel === "aviso" ? "•" : "i"}</span>
@@ -444,9 +465,31 @@ function abrirAjustes() {
   $("#campo-nombre").value = estado.datos.ajustes.nombre || "";
   pintarAjustesApariencia();
   pintarOrdenTarjetas();
+  pintarAjustesAvisos();
   pintarAjustesSync();
   $("#dialogo-ajustes").showModal();
 }
+function pintarAjustesAvisos() {
+  const p = estadoPermiso();
+  const a = ajustesAvisos();
+  $("#info-avisos").textContent = {
+    granted: "Activadas. Llegan con Inicio abierto o instalado (sin servidor no hay avisos con la página cerrada).",
+    denied: "Bloqueadas en este navegador. Actívalas en los permisos del sitio.",
+    default: "Aún no las has permitido.",
+    "no-disponible": "Este navegador no permite notificaciones.",
+  }[p];
+  $("#aviso-tareas").checked = a.tareas;
+  $("#aviso-resumen").checked = a.resumen;
+  $("#hora-resumen").innerHTML = Array.from({ length: 13 }, (_, i) => i + 5).map((h) => `<option value="${h}" ${h === a.horaResumen ? "selected" : ""}>${horaBonita(`${String(h).padStart(2, "0")}:00`)}</option>`).join("");
+  $("#botones-avisos").innerHTML = p === "default" ? `<button class="boton primario" data-accion="permitir-avisos">Permitir notificaciones</button>`
+    : p === "granted" ? `<button class="boton" data-accion="probar-aviso">Probar</button>` : "";
+}
+for (const sel of ["#aviso-tareas", "#aviso-resumen", "#hora-resumen"]) {
+  $(sel).addEventListener("change", () => {
+    guardarAjustesAvisos({ tareas: $("#aviso-tareas").checked, resumen: $("#aviso-resumen").checked, horaResumen: Number($("#hora-resumen").value) });
+  });
+}
+
 function pintarAjustesApariencia() {
   for (const b of $("#opciones-tema").children) b.setAttribute("aria-pressed", String(b.dataset.tema === temaDispositivo()));
   const p = estado.datos.ajustes.paleta;
@@ -618,20 +661,30 @@ function pedirContrasena({ isNew }) {
 
 // ---------- toast ----------
 let temporizadorToast;
-function mostrarToast(texto) {
+function mostrarToast(texto, { deshacer = null } = {}) {
   document.querySelector(".toast")?.remove();
   const t = document.createElement("div");
   t.className = "toast";
   t.setAttribute("role", "status");
-  t.textContent = texto;
+  t.innerHTML = `<span>${escapar(texto)}</span>${deshacer ? "<button type=\"button\">Deshacer</button>" : ""}`;
+  if (deshacer) $("button", t).onclick = () => { t.remove(); deshacer(); };
   (document.querySelector("dialog[open]") || document.body).append(t);
   clearTimeout(temporizadorToast);
-  temporizadorToast = setTimeout(() => t.remove(), 3500);
+  temporizadorToast = setTimeout(() => t.remove(), deshacer ? 7000 : 4500);
 }
 
 // ---------- clics generales ----------
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-cerrar]")) { e.target.closest("dialog")?.close(); return; }
+  const completar = e.target.closest("[data-completar]");
+  if (completar) {
+    completar.disabled = true;
+    completarTarea(completar.dataset.completar).catch((err) => mostrarToast(err.message || String(err)));
+    return;
+  }
+  const accion = e.target.closest("[data-abrir-accion]");
+  if (accion) { abrirAccion(accion.dataset.abrirAccion); return; }
+  if (!e.target.closest(".buscador")) cerrarBusqueda();
   const cuenta = e.target.closest("[data-cuenta]");
   if (cuenta) { abrirCuenta(cuenta.dataset.cuenta === "nueva" ? null : cuenta.dataset.cuenta); return; }
   const editarAcc = e.target.closest("[data-editar-acceso]");
@@ -661,11 +714,59 @@ document.addEventListener("click", (e) => {
     case "olvidar-clave":
       if (confirm("¿Olvidar la contraseña de Inicio en este dispositivo? Se pedirá otra vez al sincronizar.")) sync.olvidarContrasena();
       break;
+    case "permitir-avisos":
+      pedirPermiso().then(pintarAjustesAvisos);
+      break;
+    case "probar-aviso":
+      probarAviso().then((ok) => { if (!ok) mostrarToast("El navegador no dejó mostrar la notificación."); });
+      break;
     case "desconectar":
       if (confirm("¿Desconectar Inicio de GitHub en este dispositivo? Lo tuyo sigue aquí y en GitHub; solo deja de sincronizar.")) sync.desconectar();
       break;
   }
 });
+
+// ---------- buscador ----------
+function cerrarBusqueda() {
+  $("#resultados").classList.add("oculto");
+}
+function pintarBusqueda() {
+  const q = $("#campo-buscar").value;
+  const caja = $("#resultados");
+  if (q.trim().length < 2) { caja.classList.add("oculto"); return; }
+  caja.innerHTML = pintarResultados(buscar(q, { lecturas, datos: estado.datos }), q);
+  caja.classList.remove("oculto");
+}
+$("#campo-buscar").addEventListener("input", pintarBusqueda);
+$("#campo-buscar").addEventListener("focus", pintarBusqueda);
+$("#campo-buscar").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { e.target.value = ""; cerrarBusqueda(); e.target.blur(); }
+  if (e.key === "ArrowDown") { e.preventDefault(); $("#resultados .resultado")?.focus(); }
+  if (e.key === "Enter") { const r = $("#resultados .resultado"); if (r) r.click(); }
+});
+$("#resultados").addEventListener("keydown", (e) => {
+  const todos = [...$("#resultados").querySelectorAll(".resultado")];
+  const i = todos.indexOf(document.activeElement);
+  if (e.key === "ArrowDown") { e.preventDefault(); todos[Math.min(i + 1, todos.length - 1)]?.focus(); }
+  if (e.key === "ArrowUp") { e.preventDefault(); (i <= 0 ? $("#campo-buscar") : todos[i - 1]).focus(); }
+  if (e.key === "Escape") { cerrarBusqueda(); $("#campo-buscar").focus(); }
+});
+
+// Atajos de teclado (en el PC): "/" busca, "n" abre las acciones rápidas.
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+  if (e.key === "/") { e.preventDefault(); $("#campo-buscar").focus(); }
+  if (e.key === "n" || e.key === "N") { e.preventDefault(); abrirMenu(); }
+});
+
+$("#boton-agregar").addEventListener("click", () => abrirMenu());
+iniciarAcciones({ lecturas, releer: leerUna, toast: mostrarToast });
+
+function revisarNotificaciones() {
+  const tareas = lecturas.semestre?.modelo?.conRecordatorio || [];
+  revisarAvisos({ tareas, recordatorios: listaRecordatorios() }).catch(() => {});
+}
 
 // Cerrar un diálogo tocando el fondo oscuro.
 for (const d of $$("dialog")) {
@@ -682,6 +783,7 @@ sync.iniciar();
 
 // Primero lo que ya está en el dispositivo (instantáneo); luego lo último de GitHub si hace rato no se revisa.
 await leerTodas();
+revisarNotificaciones();
 const MIN_REMOTA = 5 * 60 * 1000;
 if (navigator.onLine !== false && Date.now() - ultimaRemota > MIN_REMOTA) leerTodas({ remoto: true });
 
@@ -701,7 +803,8 @@ setInterval(() => {
   if (hoyISO() !== diaPintado) { diaPintado = hoyISO(); leerTodas(); }
   pintarPortada();
   pintarBotonActualizar();
-  if (!$("#dialogo-ajustes").open) pintarTablero();
+  if (!$("#dialogo-ajustes").open && !document.querySelector("dialog[open]")) pintarTablero();
+  revisarNotificaciones();
 }, 60000);
 
 // Instalable y con copia sin conexión.
