@@ -514,3 +514,7 @@ html {
 }
 :is(html[data-estilo="gatitos"], html[data-estilo="tinta"]) { --enlace: var(--ink); }
 .estilos-opciones { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; }
+
+/* Tarjeta de Notas: cada fila abre la nota */
+.fila-simple a.fila-texto { text-decoration: none; color: inherit; }
+.fila-simple a.fila-texto:hover .fila-titulo { text-decoration: underline; }

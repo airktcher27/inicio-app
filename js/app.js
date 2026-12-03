@@ -11,11 +11,12 @@ import * as semestre from "./tarjetas/semestre.js";
 import * as finanzas from "./tarjetas/finanzas.js";
 import * as gym from "./tarjetas/gym.js";
 import * as biblioteca from "./tarjetas/biblioteca.js";
+import * as notas from "./tarjetas/notas.js";
 import { iniciarAcciones, abrirMenu, abrirAccion, completarTarea } from "./acciones.js";
 import { buscar, pintarResultados } from "./buscador.js";
 import { estadoPermiso, pedirPermiso, ajustesAvisos, guardarAjustesAvisos, revisarAvisos, probarAviso } from "./avisos.js";
 
-const MODULOS = { semestre, finanzas, gym, biblioteca };
+const MODULOS = { semestre, finanzas, gym, biblioteca, notas };
 const TARJETAS = {
   agenda: "Hoy",
   recordatorios: "Recordatorios",
@@ -23,10 +24,11 @@ const TARJETAS = {
   finanzas: "Finanzas",
   gym: "Gym",
   biblioteca: "Biblioteca",
+  notas: "Notas",
   accesos: "Accesos directos",
   sistema: "Estado de tus apps",
 };
-const ORDEN_INICIAL = ["agenda", "recordatorios", "semestre", "finanzas", "gym", "biblioteca", "accesos", "sistema"];
+const ORDEN_INICIAL = ["agenda", "recordatorios", "semestre", "finanzas", "gym", "biblioteca", "notas", "accesos", "sistema"];
 
 // Estilos del sistema de diseño "Apps de Mateo" (los colores están en css/temas.css).
 const ESTILOS = [
@@ -57,6 +59,7 @@ function datosIniciales() {
       { id: "acc-finanzas", nombre: "Finanzas", url: "../finanzas-app/", icono: "💰" },
       { id: "acc-gym", nombre: "Gym", url: "../gym-app/", icono: "🏋️" },
       { id: "acc-biblioteca", nombre: "Biblioteca", url: "../biblioteca-app/", icono: "📚" },
+      { id: "acc-notas", nombre: "Notas", url: "../notas-app/", icono: "📝" },
       { id: "acc-sia", nombre: "SIA UNAL", url: "https://sia.unal.edu.co", icono: "🎓" },
       { id: "acc-github", nombre: "GitHub", url: "https://github.com/airktcher27", icono: "🐙" },
       { id: "acc-mateostack", nombre: "mateostack", url: "https://mateostack.duckdns.org", icono: "🖥️" },
@@ -71,7 +74,12 @@ function normalizar(d) {
   d.ajustes = { ...ini.ajustes, ...(d.ajustes || {}) };
   if (!ESTILOS.some((x) => x.id === d.ajustes.estilo)) d.ajustes.estilo = "sereno";
   const orden = (d.ajustes.tarjetas || []).filter((t) => TARJETAS[t]);
-  for (const t of ORDEN_INICIAL) if (!orden.includes(t)) orden.push(t);
+  // Tarjetas nuevas (p. ej. Notas): van detrás de la que las precede en el orden de fábrica.
+  ORDEN_INICIAL.forEach((t, i) => {
+    if (orden.includes(t)) return;
+    const antes = orden.indexOf(ORDEN_INICIAL[i - 1]);
+    orden.splice(antes >= 0 ? antes + 1 : orden.length, 0, t);
+  });
   d.ajustes.tarjetas = orden;
   d.ajustes.ocultas = (d.ajustes.ocultas || []).filter((t) => TARJETAS[t]);
   d.accesos ||= [];

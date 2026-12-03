@@ -3,7 +3,11 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.5.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.6.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.6.0 · Notas**
+- Tarjeta de **Notas**: recordatorios pendientes (vencidos en rojo) y las notas que tocaste hace poco; cada fila abre la nota.
+- Los recordatorios de hoy salen en *Hoy* y los vencidos en *Recordatorios*. El buscador también encuentra notas.
 
 **Novedades de la 0.5.0 · estilos Gatitos y Tinta**
 - Dos estilos nuevos en Ajustes → *Estilo*, cada uno con modo claro, oscuro y negro:
