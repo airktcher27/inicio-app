@@ -206,20 +206,113 @@ function pintarBotonActualizar(forzado) {
 }
 $("#boton-actualizar").addEventListener("click", () => leerTodas({ remoto: true }));
 
-// ---------- portada: saludo, fecha y cuentas regresivas ----------
+// ---------- portada: fecha y saludo ----------
 function pintarPortada() {
   const hoy = hoyISO();
   const nombre = (estado.datos.ajustes.nombre || "").trim();
-  $("#saludo").textContent = `${saludo()}${nombre ? `, ${nombre}` : ""}`;
+  $("#saludo").textContent = `${saludo()}${nombre ? `, ${nombre}.` : "."}`;
   $("#fecha-hoy").textContent = fechaLarga(hoy);
+  pintarDestacada();
+}
+
+// ---------- tarjeta destacada: la cuenta regresiva más cercana (o cómo va el día) ----------
+const DECORADO = `<svg class="decorado" viewBox="0 0 220 150" aria-hidden="true">
+  <g class="deco-sereno" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <path d="M40 150C80 105 125 70 205 22"/><path d="M98 98c-22-6-36-24-35-50 25 4 39 22 35 50z"/><path d="M132 72c-3-22 7-43 32-50 4 25-9 43-32 50z"/><path d="M126 106c18-14 43-14 58 4-18 14-43 14-58-4z"/>
+  </g>
+  <g class="deco-daylight"><circle cx="160" cy="46" r="24"/><path d="M40 150l56-58 36 30 42-50 66 78z"/><path d="M96 150l64-50 34 22 46-26v54z"/></g>
+  <g class="deco-panel">${Array.from({ length: 21 }, (_, i) => `<circle cx="${70 + (i % 7) * 22}" cy="${22 + Math.floor(i / 7) * 20}" r="3"/>`).join("")}</g>
+</svg>`;
+
+function progresoDia() {
+  const items = itemsAgenda();
+  const ahora = new Date();
+  const minAhora = ahora.getHours() * 60 + ahora.getMinutes();
+  const aMin = (h) => { const [x, y] = h.split(":").map(Number); return x * 60 + y; };
+  const hechos = items.filter((i) => i.hecho || (i.tipo === "clase" && i.fin && aMin(i.fin) <= minAhora)).length;
+  return { hechos, total: items.length };
+}
+
+function pintarDestacada() {
+  const hoy = hoyISO();
   const cuentas = estado.datos.cuentas.filter((c) => c.fecha && c.fecha >= hoy);
-  $("#cuentas").innerHTML = cuentas.map((c) => {
+  const [primera, ...resto] = cuentas;
+  const cuando = (n) => n === 0 ? { cifra: "¡Hoy!", unidad: "" } : n === 1 ? { cifra: "Mañana", unidad: "" } : { cifra: String(n), unidad: "días" };
+  let tarjeta;
+  if (primera) {
+    const n = diferenciaDias(hoy, primera.fecha);
+    const d = deISO(primera.fecha);
+    const c = cuando(n);
+    tarjeta = `<button type="button" class="destacada" data-cuenta="${escapar(primera.id)}" title="Editar cuenta regresiva">
+      ${DECORADO}
+      <span class="destacada-texto">
+        <span class="etiqueta-destacada">Cuenta regresiva</span>
+        <span class="destacada-titulo">${escapar(primera.icono && !/^⏳$/.test(primera.icono) ? `${primera.icono} ` : "")}${escapar(primera.nombre)}</span>
+        <span class="destacada-detalle">${d.getDate()} de ${MESES[d.getMonth()]}</span>
+      </span>
+      <span class="destacada-cifra ${c.unidad ? "" : "palabra"}">${c.cifra}${c.unidad ? `<small>${c.unidad}</small>` : ""}</span>
+    </button>`;
+  } else {
+    const { hechos, total } = progresoDia();
+    const pct = total ? hechos / total : 0;
+    const r = 34, largo = 2 * Math.PI * r;
+    tarjeta = `<div class="destacada sin-cuenta">
+      ${DECORADO}
+      <span class="destacada-texto">
+        <span class="etiqueta-destacada">Tu día</span>
+        <span class="destacada-titulo">${total ? (hechos === total ? "Todo listo por hoy." : `Te queda${total - hechos === 1 ? "" : "n"} ${total - hechos} para hoy.`) : "Día libre en tu agenda."}</span>
+        <span class="destacada-detalle">${total ? `${hechos} de ${total} hechas` : "Agrega una cuenta regresiva para verla aquí."}</span>
+      </span>
+      <svg class="anillo" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" class="anillo-pista"/><circle cx="42" cy="42" r="${r}" class="anillo-relleno" stroke-dasharray="${(pct * largo).toFixed(1)} ${largo.toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle">${Math.round(pct * 100)}%</text></svg>
+    </div>`;
+  }
+  const chips = resto.map((c) => {
     const n = diferenciaDias(hoy, c.fecha);
-    const d = deISO(c.fecha);
-    return `<button type="button" class="cuenta ${n <= 7 ? "pronto" : ""}" data-cuenta="${escapar(c.id)}" title="${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}">
-      <span class="cuenta-icono">${escapar(c.icono || "⏳")}</span>
-      <span class="cuenta-texto"><b>${n === 0 ? "¡Hoy!" : n === 1 ? "Mañana" : `${n} días`}</b><span>${escapar(c.nombre)}</span></span></button>`;
-  }).join("") + `<button type="button" class="cuenta nueva" data-cuenta="nueva" title="Nueva cuenta regresiva">＋ Cuenta regresiva</button>`;
+    const x = cuando(n);
+    return `<button type="button" class="cuenta ${n <= 7 ? "pronto" : ""}" data-cuenta="${escapar(c.id)}">
+      <span class="cuenta-texto"><b>${x.cifra}${x.unidad ? ` ${x.unidad}` : ""}</b><span>${escapar(c.nombre)}</span></span></button>`;
+  }).join("");
+  $("#destacada").innerHTML = `${tarjeta}<div class="cuentas">${chips}<button type="button" class="cuenta nueva" data-cuenta="nueva">＋ Cuenta regresiva</button></div>`;
+}
+
+// ---------- acciones rápidas ----------
+const ICONOS_ACCION = {
+  tarea: '<path d="M5 12.5l4.2 4.2L19 7"/>',
+  gasto: '<path d="M12 4v16M16.5 7.5c-.8-1.3-2.5-2-4.5-2-2.6 0-4.3 1.3-4.3 3.1 0 4.4 9 2.3 9 6.8 0 1.9-1.9 3.2-4.7 3.2-2.2 0-4-.8-4.8-2.3"/>',
+  comida: '<path d="M7 3v8a3 3 0 0 0 6 0V3M10 11v10M17 3c-2 2-2 6 0 8v10"/>',
+  peso: '<path d="M5 20h14l-2-12H7zM9 8a3 3 0 0 1 6 0"/>',
+};
+function pintarAcciones() {
+  const opciones = [
+    { id: "tarea", app: "semestre", nombre: "Tarea" },
+    { id: "gasto", app: "finanzas", nombre: "Gasto" },
+    { id: "comida", app: "gym", nombre: "Comida" },
+    { id: "peso", app: "gym", nombre: "Peso" },
+  ];
+  $("#acciones-rapidas").innerHTML = opciones.map((o) => {
+    const ok = !!lecturas[o.app]?.lectura?.existe;
+    return `<button type="button" class="accion-rapida" data-abrir-accion="${o.id}" ${ok ? "" : "disabled"} title="${ok ? `${o.nombre} a ${APPS[o.app].nombre}` : `Abre ${APPS[o.app].nombre} una vez en este dispositivo`}">
+      <span class="accion-icono"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS_ACCION[o.id]}</svg></span>
+      <span class="accion-nombre">${o.nombre}</span></button>`;
+  }).join("");
+}
+
+// ---------- resumen: una tarjeta pequeña por app ----------
+function pintarResumen() {
+  const a = estado.datos.ajustes;
+  const ids = ["finanzas", "semestre", "gym", "biblioteca"].filter((id) => !a.ocultas.includes(id));
+  $("#resumen-apps").innerHTML = ids.map((id) => {
+    const app = APPS[id];
+    const x = lecturas[id];
+    let r = null;
+    if (x?.modelo && MODULOS[id].mini) { try { r = MODULOS[id].mini(x.modelo); } catch (e) { console.error(e); } }
+    const cuerpo = r
+      ? `<span class="mini-cifra">${escapar(r.cifra)}${r.unidad ? ` <small>${escapar(r.unidad)}</small>` : ""}</span>
+         ${r.pct != null ? `<span class="pista"><span class="relleno ${r.pct > 1.05 ? "mal" : ""}" style="width:${Math.min(1, Math.max(0, r.pct)) * 100}%"></span></span>` : ""}
+         <span class="mini-detalle">${escapar(r.detalle || "")}</span>`
+      : `<span class="mini-detalle">${!x ? "Cargando…" : x.error ? "No se pudo leer" : "Ábrela una vez en este dispositivo"}</span>`;
+    return `<a class="mini-app" href="#tarjeta-${id}" data-ir="${id}"><span class="mini-etiqueta">${escapar(app.nombre)}</span>${cuerpo}</a>`;
+  }).join("");
 }
 
 // ---------- tablero ----------
@@ -245,7 +338,7 @@ function tarjetaApp(id) {
   else {
     try { cuerpo = MODULOS[id].pintar(x.modelo); } catch (e) { console.error(e); cuerpo = `<p class="vacio-chico">No pude mostrar ${escapar(app.nombre)}.</p>`; }
   }
-  return `<article class="tarjeta" data-tarjeta="${id}">${cabeza(id, app.nombre)}<div class="tarjeta-cuerpo">${cuerpo}</div></article>`;
+  return `<article class="tarjeta" id="tarjeta-${id}" data-tarjeta="${id}">${cabeza(id, app.nombre)}<div class="tarjeta-cuerpo">${cuerpo}</div></article>`;
 }
 
 function itemsAgenda() {
@@ -258,27 +351,38 @@ function itemsAgenda() {
   return items;
 }
 
+const MARCA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.3l2.6 2.6L12 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 function tarjetaAgenda() {
   const items = itemsAgenda();
   const ahora = new Date();
   const minAhora = ahora.getHours() * 60 + ahora.getMinutes();
   const aMin = (h) => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
-  const sinHora = items.filter((i) => !i.hora);
   const conHora = items.filter((i) => i.hora).sort((a, b) => a.hora.localeCompare(b.hora));
+  const sinHora = items.filter((i) => !i.hora);
+  const { hechos, total } = progresoDia();
   const fila = (i) => {
     const pasado = i.hora && aMin(i.fin || i.hora) + (i.fin ? 0 : 30) < minAhora;
     const ahoraMismo = i.hora && i.fin && aMin(i.hora) <= minAhora && minAhora < aMin(i.fin);
-    return `<li class="fila-agenda ${pasado || i.hecho ? "pasado" : ""} ${ahoraMismo ? "ahora" : ""}" data-tipo="${i.tipo}">
-      <span class="hora">${i.hora ? escapar(horaBonita(i.hora)) : ""}</span>
-      <span class="marca-agenda" style="--c:${i.color || "var(--acento)"}"></span>
+    const hecho = i.hecho || (i.tipo === "clase" && i.fin && aMin(i.fin) <= minAhora);
+    const marca = hecho
+      ? `<span class="punto-hoy hecho" title="Hecho">${MARCA}</span>`
+      : i.completar
+        ? `<button type="button" class="punto-hoy" style="--c:${i.color || "var(--acento)"}" data-completar="${escapar(i.completar)}" aria-label="Completar: ${escapar(i.titulo)}" title="Marcar como hecha">${MARCA}</button>`
+        : `<span class="punto-hoy" style="--c:${i.color || "var(--acento)"}"></span>`;
+    return `<li class="fila-hoy ${pasado && !hecho ? "pasado" : ""} ${hecho ? "hecha" : ""} ${ahoraMismo ? "ahora" : ""}" data-tipo="${i.tipo}">
+      <span class="hora">${i.hora ? escapar(horaBonita(i.hora)) : "Hoy"}</span>
+      ${marca}
       <span class="fila-texto"><span class="fila-titulo">${escapar(i.titulo)}${ahoraMismo ? ` <span class="etiqueta-ahora">ahora</span>` : ""}</span>
         <span class="fila-meta">${i.hora && i.fin ? `${escapar(horaBonita(i.hora))} – ${escapar(horaBonita(i.fin))}${i.detalle ? " · " : ""}` : ""}${escapar(i.detalle || "")}</span></span>
     </li>`;
   };
   const cuerpo = items.length
-    ? `${sinHora.length ? `<ul class="filas">${sinHora.map(fila).join("")}</ul>` : ""}${conHora.length ? `<ul class="filas agenda-horas">${conHora.map(fila).join("")}</ul>` : ""}`
+    ? `<ol class="linea-hoy">${[...conHora, ...sinHora].map(fila).join("")}</ol>`
     : `<p class="vacio-chico">Nada agendado para hoy.</p>`;
-  return `<article class="tarjeta" data-tarjeta="agenda">${cabeza("agenda", "Hoy", `<span class="contador">${items.length || ""}</span>`)}<div class="tarjeta-cuerpo">${cuerpo}</div></article>`;
+  return `<article class="tarjeta tarjeta-hoy" id="tarjeta-agenda" data-tarjeta="agenda">
+    <div class="tarjeta-cabeza"><h2>Hoy</h2><div class="espaciador"></div>${total ? `<span class="avance-hoy">${hechos} de ${total} hechas</span>` : ""}</div>
+    <div class="tarjeta-cuerpo">${cuerpo}</div></article>`;
 }
 
 function recordatoriosSistema() {
@@ -381,14 +485,17 @@ let modoEdicionAccesos = false;
 function pintarTablero() {
   const a = estado.datos.ajustes;
   const visibles = a.tarjetas.filter((t) => !a.ocultas.includes(t));
-  const html = visibles.map((t) => {
-    if (t === "agenda") return tarjetaAgenda();
+  $("#zona-hoy").innerHTML = visibles.includes("agenda") ? tarjetaAgenda() : "";
+  const html = visibles.filter((t) => t !== "agenda").map((t) => {
     if (t === "recordatorios") return tarjetaRecordatorios();
     if (t === "accesos") return tarjetaAccesos();
     if (t === "sistema") return tarjetaSistema();
     return tarjetaApp(t);
   });
   $("#tablero").innerHTML = html.join("");
+  pintarDestacada();
+  pintarAcciones();
+  pintarResumen();
 }
 
 function pintar() {

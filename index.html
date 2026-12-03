@@ -48,13 +48,18 @@
   <main>
     <div id="avisos"></div>
     <section class="portada-inicio">
-      <h1 id="saludo">Hola</h1>
       <p id="fecha-hoy" class="fecha-hoy"></p>
-      <div id="cuentas" class="cuentas"></div>
+      <h1 id="saludo">Hola</h1>
     </section>
     <div class="buscador">
       <input type="search" id="campo-buscar" placeholder="Buscar en todas tus apps…  ( / )" autocomplete="off" spellcheck="false" aria-label="Buscar en todas tus apps">
       <div id="resultados" class="resultados oculto" role="region" aria-live="polite"></div>
+    </div>
+    <div class="rejilla-inicio">
+      <section id="destacada" class="zona-destacada" aria-label="Cuentas regresivas"></section>
+      <nav id="acciones-rapidas" class="acciones-rapidas" aria-label="Acciones rápidas"></nav>
+      <section id="resumen-apps" class="resumen-apps" aria-label="Tus apps"></section>
+      <section id="zona-hoy" class="zona-hoy"></section>
     </div>
     <div id="tablero" class="tablero"></div>
   </main>

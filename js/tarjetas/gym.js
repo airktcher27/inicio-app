@@ -107,3 +107,11 @@ export function recordatorios(m) {
   if (m.peso && diferenciaDias(m.peso.fecha, m.hoy) >= 7) r.push({ nivel: "info", app: "gym", texto: `Tu último peso es de hace ${diferenciaDias(m.peso.fecha, m.hoy)} días` });
   return r;
 }
+
+// Resumen corto para la tarjeta pequeña de Inicio.
+export function mini(m) {
+  const c = m.comida;
+  const detalle = `${m.enSemana} de ${m.meta} entrenos esta semana`;
+  if (c.metaKcal) return { cifra: entero(c.kcal), unidad: `/ ${entero(c.metaKcal)} kcal`, detalle, pct: c.kcal / c.metaKcal };
+  return { cifra: `${m.enSemana}/${m.meta}`, unidad: "entrenos", detalle: m.racha ? `Racha de ${m.racha} semana${m.racha === 1 ? "" : "s"}` : "Esta semana" };
+}

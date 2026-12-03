@@ -166,3 +166,13 @@ export function recordatorios(m) {
   }
   return r;
 }
+
+// Resumen corto para la tarjeta pequeña de Inicio.
+export function mini(m) {
+  if (!m.hayCuentas) return { cifra: "—", unidad: "", detalle: "Aún no hay cuentas" };
+  const cur = m.monedas.includes("COP") ? "COP" : m.monedas[0];
+  const t = m.tarjetas.find((x) => x.aPagar > 0);
+  const detalle = t ? `Pago ${t.nombre} ${fechaRelativa(t.pago, m.hoy)}`
+    : `Gastos del mes ${dinero((m.totales[cur] || {}).gastos || 0, cur)}`;
+  return { cifra: dinero(m.net[cur]?.net || 0, cur), unidad: "neto", detalle, pct: m.presupuesto ? m.presupuesto.pct : null };
+}

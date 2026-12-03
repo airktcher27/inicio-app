@@ -57,3 +57,13 @@ export function recordatorios(m) {
   }
   return r;
 }
+
+// Resumen corto para la tarjeta pequeña de Inicio.
+export function mini(m) {
+  const primero = m.leyendo[0];
+  return {
+    cifra: String(m.leyendo.length),
+    unidad: "leyendo",
+    detalle: primero ? primero.titulo : `${m.terminados} terminado${m.terminados === 1 ? "" : "s"} en ${m.anio}`,
+  };
+}

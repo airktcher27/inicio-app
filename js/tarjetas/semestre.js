@@ -119,7 +119,7 @@ export function agenda(m) {
     items.push({ hora: c.inicio, fin: c.fin, titulo: c.materia + (c.tipoNombre ? ` (${c.tipoNombre})` : ""), detalle: c.salon || "", color: c.color, tipo: "clase", app: "semestre" });
   }
   for (const t of m.deHoy) {
-    items.push({ hora: t.hora || null, titulo: t.titulo, detalle: t.evaluacion ? `${t.tipoEval || "Evaluación"} · ${t.dest.nombre}` : t.dest.nombre, color: t.dest.color, tipo: t.evaluacion ? "evaluacion" : "tarea", app: "semestre" });
+    items.push({ hora: t.hora || null, titulo: t.titulo, detalle: t.evaluacion ? `${t.tipoEval || "Evaluación"} · ${t.dest.nombre}` : t.dest.nombre, color: t.dest.color, tipo: t.evaluacion ? "evaluacion" : "tarea", app: "semestre", completar: t.id });
   }
   return items;
 }
@@ -132,4 +132,16 @@ export function recordatorios(m) {
     if (n <= 3) r.push({ nivel: n <= 1 ? "alerta" : "aviso", app: "semestre", texto: `${t.tipoEval} ${fechaRelativa(t.fecha, m.hoy)}: ${t.titulo}`, orden: n });
   }
   return r;
+}
+
+// Resumen corto para la tarjeta pequeña de Inicio.
+export function mini(m) {
+  const pendientes = m.vencidas.length + m.deHoy.length;
+  const ev = m.evaluaciones[0];
+  const detalle = ev ? `${ev.tipoEval} ${fechaRelativa(ev.fecha, m.hoy)}`
+    : pendientes ? `${pendientes} para hoy${m.vencidas.length ? ` · ${m.vencidas.length} atrasada${m.vencidas.length === 1 ? "" : "s"}` : ""}`
+    : "Nada pendiente hoy";
+  if (m.papa !== null) return { cifra: decimal(m.papa, 2), unidad: "PAPA", detalle };
+  if (m.promedio !== null) return { cifra: decimal(m.promedio, 2), unidad: "promedio", detalle };
+  return { cifra: String(pendientes), unidad: pendientes === 1 ? "tarea hoy" : "tareas hoy", detalle };
 }
