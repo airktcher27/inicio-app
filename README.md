@@ -3,7 +3,15 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.4.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.5.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.5.0 · estilos Gatitos y Tinta**
+- Dos estilos nuevos en Ajustes → *Estilo*, cada uno con modo claro, oscuro y negro:
+  - **Gatitos**: azul tinta, durazno y blanco, letras redondeadas (Fredoka y Nunito).
+  - **Tinta**: blanco y negro, tarjetas blancas con contorno grueso y títulos en mayúsculas (Montserrat y Nunito).
+- En los dos, la barra de arriba termina en **gotas de tinta** y un gato se asoma sobre la tarjeta principal; otro aparece al final de la página.
+- Los gatos vienen de una colección de ilustraciones de uso libre (están en la carpeta de gatos, con su LEEME).
+- Sereno, Daylight y Panel siguen igual.
 
 **Novedades de la 0.4.0 · nueva organización**
 - Arriba: la fecha y el saludo, el buscador y una **tarjeta destacada** con la cuenta regresiva más cercana
