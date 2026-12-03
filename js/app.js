@@ -122,7 +122,10 @@ function aplicarApariencia() {
   if (enlace && enlace.href !== href) enlace.href = href;
   const fondo = getComputedStyle(raiz).getPropertyValue("--bg").trim() || "#1a1d18";
   $('meta[name="theme-color"]').setAttribute("content", fondo);
-  try { localStorage.setItem("inicio:apariencia", JSON.stringify({ tema, estilo: estilo.id, fondo })); } catch {}
+  try {
+    localStorage.setItem("inicio:apariencia", JSON.stringify({ tema, estilo: estilo.id, fondo }));
+    localStorage.setItem("apps:estilo", estilo.id); // las demás apps de este dispositivo arrancan con este estilo
+  } catch {}
 }
 matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => aplicarApariencia());
 
