@@ -12,11 +12,12 @@ import * as finanzas from "./tarjetas/finanzas.js";
 import * as gym from "./tarjetas/gym.js";
 import * as biblioteca from "./tarjetas/biblioteca.js";
 import * as notas from "./tarjetas/notas.js";
+import * as viaje from "./tarjetas/viaje.js";
 import { iniciarAcciones, abrirMenu, abrirAccion, completarTarea } from "./acciones.js";
 import { buscar, pintarResultados } from "./buscador.js";
 import { estadoPermiso, pedirPermiso, ajustesAvisos, guardarAjustesAvisos, revisarAvisos, probarAviso } from "./avisos.js";
 
-const MODULOS = { semestre, finanzas, gym, biblioteca, notas };
+const MODULOS = { semestre, finanzas, gym, biblioteca, notas, viaje };
 const TARJETAS = {
   agenda: "Hoy",
   recordatorios: "Recordatorios",
@@ -25,10 +26,11 @@ const TARJETAS = {
   gym: "Gym",
   biblioteca: "Biblioteca",
   notas: "Notas",
+  viaje: "Viaje",
   accesos: "Accesos directos",
   sistema: "Estado de tus apps",
 };
-const ORDEN_INICIAL = ["agenda", "recordatorios", "semestre", "finanzas", "gym", "biblioteca", "notas", "accesos", "sistema"];
+const ORDEN_INICIAL = ["agenda", "recordatorios", "viaje", "semestre", "finanzas", "gym", "biblioteca", "notas", "accesos", "sistema"];
 
 // Estilos del sistema de diseño "Apps de Mateo" (los colores están en css/temas.css).
 const ESTILOS = [
@@ -317,7 +319,8 @@ function pintarAcciones() {
 // ---------- resumen: una tarjeta pequeña por app ----------
 function pintarResumen() {
   const a = estado.datos.ajustes;
-  const ids = ["finanzas", "semestre", "gym", "biblioteca"].filter((id) => !a.ocultas.includes(id));
+  // Viaje solo aparece en el resumen cuando hay un viaje próximo o en curso.
+  const ids = [...(lecturas.viaje?.modelo?.viaje ? ["viaje"] : []), "finanzas", "semestre", "gym", "biblioteca"].filter((id) => !a.ocultas.includes(id));
   $("#resumen-apps").innerHTML = ids.map((id) => {
     const app = APPS[id];
     const x = lecturas[id];

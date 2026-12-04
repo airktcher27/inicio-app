@@ -3,7 +3,13 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.6.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.7.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.7.0 · Viaje**
+- Tarjeta de **Viaje**: antes de salir, la cuenta regresiva, lo próximo y lo que falta por definir (transportes, noches sin hospedaje).
+  Durante el viaje: el día (p. ej. *Día 3 de 20*), lo de hoy y dónde duermes esta noche.
+- Lo del viaje de hoy sale en *Hoy*; a 15 días o menos de salir, lo que falta sale en *Recordatorios*. El buscador también encuentra el plan.
+- En el resumen de arriba aparece Viaje solo cuando hay un viaje próximo o en curso.
 
 **Novedades de la 0.6.0 · Notas**
 - Tarjeta de **Notas**: recordatorios pendientes (vencidos en rojo) y las notas que tocaste hace poco; cada fila abre la nota.

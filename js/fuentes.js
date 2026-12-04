@@ -14,6 +14,7 @@ export const APPS = {
   gym: { nombre: "Gym", carpeta: "gym-app", db: "gym", cfg: "gym:sync", icono: "◆", color: "#1f9a6f" },
   biblioteca: { nombre: "Biblioteca", carpeta: "biblioteca-app", db: "biblioteca", cfg: "biblioteca:sync", icono: "▤", color: "#7F77DD" },
   notas: { nombre: "Notas", carpeta: "notas-app", db: "notas", cfg: "notas:sync", icono: "✎", color: "#d9a21b" },
+  viaje: { nombre: "Viaje", carpeta: "viaje-app", db: "viaje", cfg: "viaje:sync", icono: "✈", color: "#2b7fc4" },
 };
 
 // Dirección de cada app, al lado de Inicio: …/inicio-app/ → …/semestre-app/
