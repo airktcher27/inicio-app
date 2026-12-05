@@ -11,11 +11,11 @@ export async function resumir(lectura, { hoy, ahora }) {
   const a = d.ajustes || {};
   const meta = Number(a.metaSemanal) || 4;
   const nombreDia = new Map((d.dias || []).map((x) => [x.id, x.nombre]));
-  const terminadas = (d.sesiones || []).filter((s) => s.fin && s.inicio);
+  const terminadas = (d.sesiones || []).filter((s) => s.fin && (s.fecha || s.inicio));
   const enCurso = (d.sesiones || []).find((s) => !s.fin && s.inicio) || null;
   const porFecha = new Map();
   for (const s of terminadas) {
-    const f = fechaDe(s.inicio);
+    const f = s.fecha || fechaDe(s.inicio);
     if (!porFecha.has(f)) porFecha.set(f, []);
     porFecha.get(f).push(nombreDia.get(s.diaId) || s.nombre || "Entrenamiento");
   }

@@ -3,7 +3,7 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.7.1 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.7.2 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
 
 **Novedades de la 0.7.1 · Portada mejor repartida:** la cuenta regresiva y las acciones a la izquierda, «Hoy» a la derecha a la misma altura (con un estado vacío centrado y un botón para agregar una tarea), y el resumen de las apps en una sola fila pareja a todo el ancho.
 
