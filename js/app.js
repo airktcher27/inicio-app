@@ -399,7 +399,9 @@ function tarjetaAgenda() {
   };
   const cuerpo = items.length
     ? `<ol class="linea-hoy">${[...conHora, ...sinHora].map(fila).join("")}</ol>`
-    : `<p class="vacio-chico">Nada agendado para hoy.</p>`;
+    : `<div class="vacio-hoy"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        <p>Nada agendado para hoy.</p>
+        ${lecturas.semestre?.lectura?.existe ? `<button type="button" class="boton boton-chico" data-abrir-accion="tarea">＋ Tarea para hoy</button>` : ""}</div>`;
   return `<article class="tarjeta tarjeta-hoy" id="tarjeta-agenda" data-tarjeta="agenda">
     <div class="tarjeta-cabeza"><h2>Hoy</h2><div class="espaciador"></div>${total ? `<span class="avance-hoy">${hechos} de ${total} hechas</span>` : ""}</div>
     <div class="tarjeta-cuerpo">${cuerpo}</div></article>`;

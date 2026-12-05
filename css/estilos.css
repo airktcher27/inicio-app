@@ -113,16 +113,29 @@ html[data-estilo="sereno"] .portada-inicio h1 { font-weight: 400; }
 html[data-estilo="panel"] .portada-inicio h1 { font-weight: 600; }
 .fecha-hoy { margin: 0; color: var(--texto-2); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: var(--tracking-etiqueta); }
 
-/* Rejilla de arriba: destacada, acciones, resumen de apps y hoy */
-.rejilla-inicio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "destacada resumen" "acciones resumen" "hoy hoy"; gap: 16px 20px; margin-bottom: 20px; align-items: start; }
+/* Rejilla de arriba: a la izquierda la cuenta regresiva y las acciones, a la derecha «Hoy»
+   (estirada a la misma altura) y debajo, a todo el ancho, una fila pareja con el resumen de cada app. */
+.rejilla-inicio {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "destacada hoy" "acciones hoy" "resumen resumen";
+  gap: 18px 20px; margin-bottom: 24px; align-items: start;
+}
 .zona-destacada { grid-area: destacada; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.acciones-rapidas { grid-area: acciones; }
+.acciones-rapidas { grid-area: acciones; align-self: end; }
 .resumen-apps { grid-area: resumen; }
-.zona-hoy { grid-area: hoy; min-width: 0; }
+.zona-hoy { grid-area: hoy; min-width: 0; align-self: stretch; display: flex; flex-direction: column; }
 .zona-hoy:empty { display: none; }
-.zona-hoy .tarjeta { margin: 0; }
+.zona-hoy .tarjeta { margin: 0; flex: 1; }
+.zona-hoy .tarjeta-hoy { display: flex; flex-direction: column; }
+.zona-hoy .tarjeta-hoy .tarjeta-cuerpo { flex: 1; display: flex; flex-direction: column; }
+.vacio-hoy { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 140px; text-align: center; color: var(--texto-3); }
+.vacio-hoy p { margin: 0; font-size: 14px; }
+.vacio-hoy svg { color: var(--acento); opacity: 0.7; }
+/* Sin «Hoy», la columna izquierda ocupa todo el ancho */
+.rejilla-inicio:has(.zona-hoy:empty) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "destacada" "acciones" "resumen"; }
 @media (min-width: 1100px) {
-  .rejilla-inicio { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 5fr); grid-template-areas: "destacada resumen hoy" "acciones resumen hoy"; }
+  .rejilla-inicio { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .rejilla-inicio:has(.zona-hoy:empty) .acciones-rapidas { max-width: 480px; }
 }
 
 /* Tarjeta destacada */
@@ -185,7 +198,7 @@ html[data-estilo="sereno"][data-modo="claro"] .accion-icono { background: var(--
 .accion-nombre { font-size: 12.5px; font-weight: 500; }
 
 /* Resumen de apps */
-.resumen-apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; counter-reset: mini; }
+.resumen-apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; counter-reset: mini; }
 .mini-app {
   display: flex; flex-direction: column; gap: 8px; min-height: 118px; min-width: 0;
   padding: 16px; border-radius: var(--radio); background: var(--superficie);
@@ -473,7 +486,9 @@ button.circulo:hover, button.circulo:focus-visible { color: var(--p); background
   .barra { padding: 10px 12px; gap: 6px; padding-top: max(10px, env(safe-area-inset-top)); }
   main { padding: 16px 12px 40px; }
   .portada-inicio h1 { font-size: 32px; }
-  .rejilla-inicio { grid-template-columns: minmax(0, 1fr); grid-template-areas: "destacada" "acciones" "resumen" "hoy"; gap: 18px; }
+  .rejilla-inicio, .rejilla-inicio:has(.zona-hoy:empty) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "destacada" "acciones" "resumen" "hoy"; gap: 18px; }
+  .resumen-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .resumen-apps > .mini-app:last-child:nth-child(odd) { grid-column: 1 / -1; }  /* la última, si queda sola, a lo ancho */
   .destacada { min-height: 136px; padding: 20px; }
   .destacada-cifra { font-size: 50px; }
   .mini-app { min-height: 108px; padding: 14px; }

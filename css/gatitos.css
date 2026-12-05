@@ -60,6 +60,10 @@ html[data-estilo="tinta"] .pestanas a[aria-current="page"] { background: #fbf7f0
   content: ""; position: absolute; right: 18px; bottom: calc(100% - 20px); width: 136px; height: 118px;
   background: var(--gato-destacada) no-repeat center bottom / contain; pointer-events: none; z-index: 1;
 }
+/* «Hoy» baja lo mismo que el gato, para que su borde quede a la altura de la tarjeta destacada */
+@media (min-width: 761px) {
+  :is(html[data-estilo="gatitos"], html[data-estilo="tinta"]) .zona-hoy { margin-top: 88px; }
+}
 html[data-estilo="tinta"] :is(.destacada, .tarjeta-destacada) { background: var(--surface) !important; color: var(--ink) !important; }
 html[data-estilo="gatitos"] :is(.destacada, .tarjeta-destacada) { background: var(--accent) !important; color: var(--on-accent) !important; }
 html[data-estilo="gatitos"][data-modo="claro"] :is(.destacada, .tarjeta-destacada) .anillo-pista { stroke: rgb(30 27 51 / 0.18); }
