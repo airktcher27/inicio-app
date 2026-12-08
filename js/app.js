@@ -14,6 +14,7 @@ import * as biblioteca from "./tarjetas/biblioteca.js";
 import * as notas from "./tarjetas/notas.js";
 import * as viaje from "./tarjetas/viaje.js";
 import { iniciarAcciones, abrirMenu, abrirAccion, completarTarea } from "./acciones.js";
+import * as umbral from "./umbral.js";
 import { buscar, pintarResultados } from "./buscador.js";
 import { estadoPermiso, pedirPermiso, ajustesAvisos, guardarAjustesAvisos, revisarAvisos, probarAviso } from "./avisos.js";
 
@@ -27,10 +28,11 @@ const TARJETAS = {
   biblioteca: "Biblioteca",
   notas: "Notas",
   viaje: "Viaje",
+  umbral: "Umbral",
   accesos: "Accesos directos",
   sistema: "Estado de tus apps",
 };
-const ORDEN_INICIAL = ["agenda", "recordatorios", "viaje", "semestre", "finanzas", "gym", "biblioteca", "notas", "accesos", "sistema"];
+const ORDEN_INICIAL = ["agenda", "recordatorios", "viaje", "umbral", "semestre", "finanzas", "gym", "biblioteca", "notas", "accesos", "sistema"];
 
 // Estilos del sistema de diseño "Apps de Mateo" (los colores están en css/temas.css).
 const ESTILOS = [
@@ -502,6 +504,60 @@ function tarjetaSistema() {
   </div></article>`;
 }
 
+// ---------- Umbral (modos de estudio; lee el resumen que publican el celular y el PC por ntfy) ----------
+let lecturaUmbral = null; // { modelo, error, at }
+async function leerUmbral() {
+  if (!umbral.codigo()) { lecturaUmbral = null; pintarTablero(); return; }
+  try {
+    const msgs = await umbral.mensajes("24h");
+    lecturaUmbral = { modelo: umbral.resumir(msgs || []), at: Date.now() };
+  } catch (e) {
+    lecturaUmbral = { ...(lecturaUmbral || {}), error: e.message || String(e), at: Date.now() };
+  }
+  if (!document.querySelector("dialog[open]")) pintarTablero();
+}
+
+function tarjetaUmbral() {
+  const icono = `<span class="app-icono" style="--c:#5b6b4f">⌂</span>`;
+  const cab = (extra = "") => `<div class="tarjeta-cabeza">${icono}<h2>Umbral</h2>${extra}<div class="espaciador"></div></div>`;
+  let cuerpo;
+  if (!umbral.codigo()) {
+    cuerpo = `<p class="vacio-chico">Conecta Umbral para ver aquí tu modo activo y tu tiempo de estudio. Copia el código en el PC (Umbral → Ajustes → Celular).</p>
+      <button type="button" class="boton boton-chico" data-accion="umbral-conectar">Pegar código</button>`;
+  } else if (!lecturaUmbral) {
+    cuerpo = `<p class="vacio-chico">Cargando…</p>`;
+  } else if (!lecturaUmbral.modelo) {
+    cuerpo = `<p class="vacio-chico">No pude leer Umbral: ${escapar(lecturaUmbral.error || "")}</p>`;
+  } else {
+    const m = lecturaUmbral.modelo;
+    const partes = [];
+    if (m.activo) {
+      const hasta = m.activo.hasta ? `hasta las ${horaBonita(new Date(m.activo.hasta).toTimeString().slice(0, 5))}` : "sin límite";
+      partes.push(`<div class="subtitulo">Ahora</div><ul class="filas"><li class="fila-simple"><span class="fila-texto">
+        <span class="fila-titulo">${escapar(m.activo.nombre)}</span>
+        <span class="fila-meta">${escapar(hasta)}${m.activo.tarea ? ` · para «${escapar(m.activo.tarea)}»` : ""}</span></span></li></ul>`);
+    } else {
+      partes.push(`<p class="vacio-chico">Sin modo activo.</p>
+        <button type="button" class="boton boton-chico" data-accion="umbral-estudiar">Empezar Estudio…</button>`);
+    }
+    const filas = Object.entries(m.minutos).filter(([, n]) => n > 0)
+      .map(([id, n]) => `<div><span>${escapar(m.nombres[id] || id)}</span><b>${n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} min` : ""}`}</b></div>`);
+    const nBloq = Object.values(m.bloqueos).reduce((a, b) => a + b, 0);
+    if (nBloq) filas.push(`<div><span>Intentos bloqueados</span><b>${nBloq}</b></div>`);
+    if (m.pases) filas.push(`<div><span>Pases</span><b>${m.aTiempo} a tiempo · ${m.tarde} tarde</b></div>`);
+    partes.push(`<div class="subtitulo">Hoy</div>`);
+    partes.push(filas.length ? `<div class="lineas">${filas.join("")}</div>` : `<p class="vacio-chico">Todavía nada hoy.</p>`);
+    if (nBloq) {
+      const top = Object.entries(m.bloqueos).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => `${escapar(k)} ×${n}`).join(" · ");
+      partes.push(`<p class="vacio-chico">${top}</p>`);
+    }
+    if (!m.hay) partes.push(`<p class="vacio-chico">Aún no llega nada del celular ni del PC (activa la sincronización en Umbral).</p>`);
+    else if (m.equipos.length) partes.push(`<p class="vacio-chico">Datos de: ${m.equipos.map((x) => escapar(x.equipo)).join(" y ")}${lecturaUmbral.error ? " · sin conexión" : ""}</p>`);
+    cuerpo = partes.join("");
+  }
+  return `<article class="tarjeta" id="tarjeta-umbral" data-tarjeta="umbral">${cab()}<div class="tarjeta-cuerpo">${cuerpo}</div></article>`;
+}
+
 let modoEdicionAccesos = false;
 
 function pintarTablero() {
@@ -512,6 +568,7 @@ function pintarTablero() {
     if (t === "recordatorios") return tarjetaRecordatorios();
     if (t === "accesos") return tarjetaAccesos();
     if (t === "sistema") return tarjetaSistema();
+    if (t === "umbral") return tarjetaUmbral();
     return tarjetaApp(t);
   });
   $("#tablero").innerHTML = html.join("");
@@ -840,6 +897,11 @@ document.addEventListener("click", (e) => {
     case "editar-accesos": modoEdicionAccesos = !modoEdicionAccesos; pintarTablero(); break;
     case "nuevo-acceso": abrirAcceso(); break;
     case "conectar": abrirConectar(); break;
+    case "umbral-conectar":
+    case "umbral-estudiar":
+      umbral.abrirEstudiar({ toast: mostrarToast });
+      $("#dialogo-umbral")?.addEventListener("close", () => leerUmbral(), { once: true });
+      break;
     case "usar-token": {
       const otra = credencialesConocidas();
       if (otra) { $("#form-conectar").token.value = otra.token; $("#form-conectar").usuario.value = otra.owner; }
@@ -921,6 +983,7 @@ sync.iniciar();
 // Primero lo que ya está en el dispositivo (instantáneo); luego lo último de GitHub si hace rato no se revisa.
 await leerTodas();
 revisarNotificaciones();
+leerUmbral();
 const MIN_REMOTA = 5 * 60 * 1000;
 if (navigator.onLine !== false && Date.now() - ultimaRemota > MIN_REMOTA) leerTodas({ remoto: true });
 
@@ -929,6 +992,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   pintarPortada();
   leerTodas({ remoto: navigator.onLine !== false && Date.now() - ultimaRemota > MIN_REMOTA });
+  leerUmbral();
 });
 window.addEventListener("online", () => leerTodas({ remoto: true }));
 window.addEventListener("offline", () => pintarBotonActualizar());
@@ -942,6 +1006,7 @@ setInterval(() => {
   pintarBotonActualizar();
   if (!$("#dialogo-ajustes").open && !document.querySelector("dialog[open]")) pintarTablero();
   revisarNotificaciones();
+  leerUmbral();
 }, 60000);
 
 // Instalable y con copia sin conexión.
