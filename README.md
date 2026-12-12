@@ -3,7 +3,11 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.12.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.13.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.13.0 · Pulso**
+- Tarjeta de **Pulso**: cuántos avisos respondiste hoy, tu ánimo de hoy y de la semana y qué parte de los avisos respondiste en 7 días. Si hay un aviso abierto, sale arriba (y en *Recordatorios*) y lo abre directo.
+- Se lee como las demás apps: abre Pulso una vez en este dispositivo.
 
 **Novedades de la 0.12.0 · Tesis**
 - Tarjeta de **Tesis**: el proyecto en el que estás, cuántas palabras llevas de la meta, cuántas secciones están listas, los comentarios abiertos y la sección con la que te toca seguir (abre el borrador ahí).

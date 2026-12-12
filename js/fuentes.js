@@ -15,6 +15,7 @@ export const APPS = {
   biblioteca: { nombre: "Biblioteca", carpeta: "biblioteca-app", db: "biblioteca", cfg: "biblioteca:sync", icono: "▤", color: "#7F77DD" },
   tesis: { nombre: "Tesis", carpeta: "tesis-app", db: "tesis", cfg: "tesis:sync", icono: "§", color: "#8a5a44" },
   notas: { nombre: "Notas", carpeta: "notas-app", db: "notas", cfg: "notas:sync", icono: "✎", color: "#d9a21b" },
+  pulso: { nombre: "Pulso", carpeta: "pulso-app", db: "pulso", cfg: "pulso:sync", icono: "∿", color: "#33452f" },
   viaje: { nombre: "Viaje", carpeta: "viaje-app", db: "viaje", cfg: "viaje:sync", icono: "✈", color: "#2b7fc4" },
   alacena: { nombre: "Alacena", carpeta: "alacena-app", db: "alacena", cfg: "alacena:sync", icono: "♨", color: "#c8742b" },
   vigia: { nombre: "Vigía", carpeta: "vigia-app", db: "vigia", cfg: "vigia:sync", icono: "◉", color: "#5b6fb8" },
