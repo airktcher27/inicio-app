@@ -1,6 +1,6 @@
 // Núcleo de Inicio: estado, utilidades, fechas y formato de montos.
 
-export const VERSION = "0.11.0";
+export const VERSION = "0.12.0";
 export const ESQUEMA = 1;
 
 export const estado = {

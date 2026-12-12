@@ -13,6 +13,7 @@ export const APPS = {
   finanzas: { nombre: "Finanzas", carpeta: "finanzas-app", db: "finanzas", cfg: "finanzas.cfg", icono: "$", color: "#0f766e" },
   gym: { nombre: "Gym", carpeta: "gym-app", db: "gym", cfg: "gym:sync", icono: "◆", color: "#1f9a6f" },
   biblioteca: { nombre: "Biblioteca", carpeta: "biblioteca-app", db: "biblioteca", cfg: "biblioteca:sync", icono: "▤", color: "#7F77DD" },
+  tesis: { nombre: "Tesis", carpeta: "tesis-app", db: "tesis", cfg: "tesis:sync", icono: "§", color: "#8a5a44" },
   notas: { nombre: "Notas", carpeta: "notas-app", db: "notas", cfg: "notas:sync", icono: "✎", color: "#d9a21b" },
   viaje: { nombre: "Viaje", carpeta: "viaje-app", db: "viaje", cfg: "viaje:sync", icono: "✈", color: "#2b7fc4" },
   alacena: { nombre: "Alacena", carpeta: "alacena-app", db: "alacena", cfg: "alacena:sync", icono: "♨", color: "#c8742b" },

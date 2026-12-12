@@ -3,7 +3,12 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.11.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.12.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.12.0 · Tesis**
+- Tarjeta de **Tesis**: el proyecto en el que estás, cuántas palabras llevas de la meta, cuántas secciones están listas, los comentarios abiertos y la sección con la que te toca seguir (abre el borrador ahí).
+- Si Claude dejó comentarios en tu borrador, sale en *Recordatorios*. El buscador también encuentra tus proyectos y secciones.
+- Se lee como las demás apps: abre Tesis una vez en este dispositivo.
 
 **Novedades de la 0.11.0 · Alacena**
 - Tarjeta de **Alacena**: lo que vence en los próximos 3 días, cuántas recetas puedes cocinar ya (primero las que usan lo que vence) y cuántas cosas hay en la lista de mercado. Cada receta abre la app en esa receta.
