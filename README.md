@@ -3,7 +3,7 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.7.2 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.9.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
 
 **Novedades de la 0.7.1 · Portada mejor repartida:** la cuenta regresiva y las acciones a la izquierda, «Hoy» a la derecha a la misma altura (con un estado vacío centrado y un botón para agregar una tarea), y el resumen de las apps en una sola fila pareja a todo el ancho.
 
@@ -48,6 +48,8 @@ Funciona en el PC (sirve como página de inicio del navegador) y en el celular (
   - **Marcar tareas como hechas** tocando el círculo en la tarjeta de Semestre, con *Deshacer*.
 - **Buscador global** (tecla **/** en el PC): tareas y materias, movimientos (también por monto: escribe `25500`), deudas y cuentas,
   alimentos, comidas guardadas y ejercicios, libros, accesos directos y cuentas regresivas. Flechas y Enter para moverte.
+  Si **Eco** está abierto en el PC, abajo aparece «Por idea · Eco» con pasajes de tus lecturas, subrayados, clases y notas;
+  al tocar uno se abre en el PDF, la clase o la nota. Chrome puede pedir una vez permiso para la red local: acéptalo.
 - **Notificaciones** (Ajustes → Notificaciones): las tareas con recordatorio a su hora y un resumen del día con lo urgente,
   desde la hora que elijas. Como en Semestre, llegan con Inicio abierto o instalado: sin servidor no hay avisos con la página cerrada.
 
@@ -108,6 +110,7 @@ js/registros.js      lo propio de Inicio partido en registros
 js/escritura.js      escribe y sube a otra app (acciones rápidas)
 js/acciones.js       formularios de tarea, gasto, comida y peso
 js/buscador.js       buscador global
+js/eco.js            le pregunta a Eco (el buscador por significado del PC)
 js/avisos.js         notificaciones
 js/tarjetas/         semestre.js · finanzas.js · gym.js · biblioteca.js (resumen, agenda y recordatorios de cada app)
 js/comun/            el módulo común de sincronización (idéntico en todas las apps)

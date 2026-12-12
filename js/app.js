@@ -16,6 +16,7 @@ import * as viaje from "./tarjetas/viaje.js";
 import { iniciarAcciones, abrirMenu, abrirAccion, completarTarea } from "./acciones.js";
 import * as umbral from "./umbral.js";
 import { buscar, pintarResultados } from "./buscador.js";
+import { buscarEnEco, abrirEnEco, pintarEco } from "./eco.js";
 import { estadoPermiso, pedirPermiso, ajustesAvisos, guardarAjustesAvisos, revisarAvisos, probarAviso } from "./avisos.js";
 
 const MODULOS = { semestre, finanzas, gym, biblioteca, notas, viaje };
@@ -929,13 +930,28 @@ document.addEventListener("click", (e) => {
 function cerrarBusqueda() {
   $("#resultados").classList.add("oculto");
 }
+let relojEco = null;
 function pintarBusqueda() {
   const q = $("#campo-buscar").value;
   const caja = $("#resultados");
+  clearTimeout(relojEco);
   if (q.trim().length < 2) { caja.classList.add("oculto"); return; }
-  caja.innerHTML = pintarResultados(buscar(q, { lecturas, datos: estado.datos }), q);
+  const grupos = buscar(q, { lecturas, datos: estado.datos });
+  caja.innerHTML = pintarResultados(grupos, q);
   caja.classList.remove("oculto");
+  // Eco (en el PC) busca por significado en lecturas, subrayados, clases y notas
+  relojEco = setTimeout(async () => {
+    const res = await buscarEnEco(q);
+    if (!res?.length || $("#campo-buscar").value !== q) return;
+    caja.innerHTML = (grupos.length ? pintarResultados(grupos, q) : "") + pintarEco(res);
+  }, 300);
 }
+$("#resultados").addEventListener("click", (e) => {
+  const a = e.target.closest("[data-eco]");
+  if (!a) return;
+  e.preventDefault();
+  abrirEnEco(a.dataset.eco).then(mostrarToast).catch(() => mostrarToast("Eco no respondió. ¿Está abierto en este PC?"));
+});
 $("#campo-buscar").addEventListener("input", pintarBusqueda);
 $("#campo-buscar").addEventListener("focus", pintarBusqueda);
 $("#campo-buscar").addEventListener("keydown", (e) => {
