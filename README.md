@@ -3,7 +3,11 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.14.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.15.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.15.0 · Rumbo**
+- Tarjeta de **Rumbo**: cuántas novedades trajo el radar de empleo y convocatorias, cuántas ofertas guardaste y tus próximas fechas de becas y maestrías. Lo que vence en una semana sale también en *Recordatorios*.
+- Se lee como las demás apps: abre Rumbo una vez en este dispositivo.
 
 **Novedades de la 0.14.0 · Ruta del egresado**
 - La tarjeta de **Finanzas** muestra el siguiente paso de tu ruta del egresado (pestaña *Profesión* de Finanzas 0.14.0) y cuántos llevas, con su fecha. Si la fecha está a una semana o ya pasó, sale en *Recordatorios*.

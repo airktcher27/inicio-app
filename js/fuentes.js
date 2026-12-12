@@ -19,6 +19,7 @@ export const APPS = {
   viaje: { nombre: "Viaje", carpeta: "viaje-app", db: "viaje", cfg: "viaje:sync", icono: "✈", color: "#2b7fc4" },
   alacena: { nombre: "Alacena", carpeta: "alacena-app", db: "alacena", cfg: "alacena:sync", icono: "♨", color: "#c8742b" },
   vigia: { nombre: "Vigía", carpeta: "vigia-app", db: "vigia", cfg: "vigia:sync", icono: "◉", color: "#5b6fb8" },
+  rumbo: { nombre: "Rumbo", carpeta: "rumbo-app", db: "rumbo", cfg: "rumbo:sync", icono: "➶", color: "#33452f" },
 };
 
 // Dirección de cada app, al lado de Inicio: …/inicio-app/ → …/semestre-app/
