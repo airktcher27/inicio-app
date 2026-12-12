@@ -3,7 +3,12 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.10.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.11.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.11.0 · Alacena**
+- Tarjeta de **Alacena**: lo que vence en los próximos 3 días, cuántas recetas puedes cocinar ya (primero las que usan lo que vence) y cuántas cosas hay en la lista de mercado. Cada receta abre la app en esa receta.
+- Lo vencido o lo que vence hoy sale en *Recordatorios*. El buscador también encuentra lo de tu despensa y las recetas.
+- Se lee como las demás apps: abre Alacena una vez en este dispositivo.
 
 **Novedades de la 0.10.0 · Tu PC y Mis apps**
 - Tarjeta **Tu PC**: el semáforo de tus equipos (verde, amarillo o rojo) que publica el programa **Semáforo**: GPU, internet, Syncthing, disco, respaldos y programas abiertos. Lo que esté en rojo sale también en *Recordatorios*.
