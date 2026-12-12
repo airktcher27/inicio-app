@@ -5,6 +5,10 @@ Funciona en el PC (sirve como página de inicio del navegador) y en el celular (
 
 **Versión 0.15.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
 
+**Novedades de la 0.18.0 · Saber**
+- Tarjeta de **Saber**: cuántas preguntas del Saber Pro te tocan hoy en el repaso, tu porcentaje de aciertos, los días seguidos practicando y tu último simulacro. Si hay repaso pendiente, sale también en *Recordatorios*. El buscador de Inicio encuentra las fichas del normograma (Ley 1090, Ley 1616, Ley 1098, Res. 8430, Res. 2764 y Res. 1995).
+- Se lee como las demás apps: abre Saber una vez en este dispositivo.
+
 **Novedades de la 0.17.0 · Instrumentos**
 - Tarjeta de **Instrumentos**: tus pruebas favoritas (★), las que agregaste y cuántas validaciones colombianas nuevas trajo la búsqueda semanal. Si hay por revisar, sale también en *Recordatorios*. El buscador de Inicio encuentra las pruebas del catálogo.
 - Se lee como las demás apps: abre Instrumentos una vez en este dispositivo.

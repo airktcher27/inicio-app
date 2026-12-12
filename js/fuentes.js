@@ -21,6 +21,7 @@ export const APPS = {
   vigia: { nombre: "Vigía", carpeta: "vigia-app", db: "vigia", cfg: "vigia:sync", icono: "◉", color: "#5b6fb8" },
   dictamen: { nombre: "Dictamen", carpeta: "dictamen-app", db: "dictamen", cfg: "dictamen:sync", icono: "⚖", color: "#33452f" },
   instrumentos: { nombre: "Instrumentos", carpeta: "instrumentos-app", db: "instrumentos", cfg: "instrumentos:sync", icono: "Ψ", color: "#4a6fa5" },
+  saber: { nombre: "Saber", carpeta: "saber-app", db: "saber", cfg: "saber:sync", icono: "◇", color: "#33452f" },
   rumbo: { nombre: "Rumbo", carpeta: "rumbo-app", db: "rumbo", cfg: "rumbo:sync", icono: "➶", color: "#33452f" },
 };
 
