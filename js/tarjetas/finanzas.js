@@ -84,7 +84,16 @@ export async function resumir(lectura, { hoy }) {
       detalle: `Deuda · ${L.debtIsDone(x, abonos) ? "saldada" : "pendiente"}` })),
     ...accounts.map((a) => ({ titulo: a.name, texto: a.name, detalle: "Cuenta", monto: balances.get(a.id) || 0, moneda: a.currency })),
   ];
-  return { hayCuentas: accounts.length > 0, net, monedas, totales, presupuesto, tarjetas, deudas, metas, deudaTotales: debtTot, hoy, cuentas, categorias, buscables };
+  // Ruta del egresado (pestaña Profesión de Finanzas 0.14.0): solo si puso su fecha de grado y no ocultó la pestaña.
+  let ruta = null;
+  if (!(vista.hiddenTabs || []).includes("pro")) {
+    try {
+      const P = await import(base + "vista-profesion.js");
+      const r = P.siguientePaso(all, hoy);
+      if (r.hayGrado && r.siguiente) ruta = { hechos: r.hechos, total: r.total, titulo: r.siguiente.titulo, fecha: r.siguiente.fecha, atrasado: r.siguiente.atrasado };
+    } catch { /* Finanzas aún sin la pestaña Profesión */ }
+  }
+  return { hayCuentas: accounts.length > 0, ruta, net, monedas, totales, presupuesto, tarjetas, deudas, metas, deudaTotales: debtTot, hoy, cuentas, categorias, buscables };
 }
 
 const barra = (pct, estado = "") => `<div class="pista"><div class="relleno ${estado}" style="width:${Math.min(1, Math.max(0, pct)) * 100}%"></div></div>`;
@@ -130,6 +139,12 @@ export function pintar(m) {
     partes.push(`<div class="subtitulo">${escapar(g.nombre)} · este mes</div>
       <div class="medidor"><div class="medidor-texto"><span>${dinero(Math.max(0, g.aporte), g.moneda)} de ${dinero(g.meta, g.moneda)}</span><span>${pct >= 1 ? "✓ Cumplida" : `${Math.round(pct * 100)} %`}</span></div>${barra(pct, pct >= 1 ? "bien" : "")}</div>`);
   }
+  if (m.ruta) {
+    const r = m.ruta;
+    partes.push(`<div class="subtitulo">Ruta del egresado · ${r.hechos} de ${r.total}</div>
+      <ul class="filas"><li class="fila-simple"><span class="fila-texto"><span class="fila-titulo">${escapar(r.titulo)}</span>
+      ${r.fecha ? `<span class="fila-meta ${r.atrasado ? "vencida" : ""}">${r.atrasado ? "Era" : "Para"} ${escapar(fechaRelativa(r.fecha, m.hoy))}</span>` : ""}</span></li></ul>`);
+  }
   return partes.join("");
 }
 
@@ -156,6 +171,10 @@ export function recordatorios(m) {
   }
   if (m.presupuesto) for (const c of m.presupuesto.categorias.filter((c) => c.state === "over")) {
     r.push({ nivel: "aviso", app: "finanzas", texto: `Te pasaste del presupuesto de ${c.nombre} (${Math.round(c.pct * 100)} %)` });
+  }
+  if (m.ruta && m.ruta.fecha) {
+    const n = diferenciaDias(m.hoy, m.ruta.fecha);
+    if (n <= 7) r.push({ nivel: n < 0 ? "aviso" : "info", app: "finanzas", orden: n, texto: `Ruta del egresado: ${m.ruta.titulo} ${n < 0 ? "(era " : "("}${fechaRelativa(m.ruta.fecha, m.hoy)})` });
   }
   // Meta de ahorro: avisa en la última semana del mes si aún no se cumple.
   const d = deISO(m.hoy);

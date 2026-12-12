@@ -3,7 +3,11 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.13.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.14.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.14.0 · Ruta del egresado**
+- La tarjeta de **Finanzas** muestra el siguiente paso de tu ruta del egresado (pestaña *Profesión* de Finanzas 0.14.0) y cuántos llevas, con su fecha. Si la fecha está a una semana o ya pasó, sale en *Recordatorios*.
+- Solo aparece si pusiste tu fecha de grado en Finanzas y no ocultaste la pestaña *Profesión*.
 
 **Novedades de la 0.13.0 · Pulso**
 - Tarjeta de **Pulso**: cuántos avisos respondiste hoy, tu ánimo de hoy y de la semana y qué parte de los avisos respondiste en 7 días. Si hay un aviso abierto, sale arriba (y en *Recordatorios*) y lo abre directo.
