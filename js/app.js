@@ -13,13 +13,15 @@ import * as gym from "./tarjetas/gym.js";
 import * as biblioteca from "./tarjetas/biblioteca.js";
 import * as notas from "./tarjetas/notas.js";
 import * as viaje from "./tarjetas/viaje.js";
+import * as vigia from "./tarjetas/vigia.js";
 import { iniciarAcciones, abrirMenu, abrirAccion, completarTarea } from "./acciones.js";
 import * as umbral from "./umbral.js";
+import * as pc from "./pc.js";
 import { buscar, pintarResultados } from "./buscador.js";
 import { buscarEnEco, abrirEnEco, pintarEco } from "./eco.js";
 import { estadoPermiso, pedirPermiso, ajustesAvisos, guardarAjustesAvisos, revisarAvisos, probarAviso } from "./avisos.js";
 
-const MODULOS = { semestre, finanzas, gym, biblioteca, notas, viaje };
+const MODULOS = { semestre, finanzas, gym, biblioteca, notas, viaje, vigia };
 const TARJETAS = {
   agenda: "Hoy",
   recordatorios: "Recordatorios",
@@ -30,10 +32,12 @@ const TARJETAS = {
   notas: "Notas",
   viaje: "Viaje",
   umbral: "Umbral",
+  pc: "Tu PC",
+  vigia: "Mis apps",
   accesos: "Accesos directos",
   sistema: "Estado de tus apps",
 };
-const ORDEN_INICIAL = ["agenda", "recordatorios", "viaje", "umbral", "semestre", "finanzas", "gym", "biblioteca", "notas", "accesos", "sistema"];
+const ORDEN_INICIAL = ["agenda", "recordatorios", "viaje", "umbral", "pc", "semestre", "finanzas", "gym", "biblioteca", "notas", "vigia", "accesos", "sistema"];
 
 // Estilos del sistema de diseño "Apps de Mateo" (los colores están en css/temas.css).
 const ESTILOS = [
@@ -361,7 +365,7 @@ function tarjetaApp(id) {
   else {
     try { cuerpo = MODULOS[id].pintar(x.modelo); } catch (e) { console.error(e); cuerpo = `<p class="vacio-chico">No pude mostrar ${escapar(app.nombre)}.</p>`; }
   }
-  return `<article class="tarjeta" id="tarjeta-${id}" data-tarjeta="${id}">${cabeza(id, app.nombre)}<div class="tarjeta-cuerpo">${cuerpo}</div></article>`;
+  return `<article class="tarjeta" id="tarjeta-${id}" data-tarjeta="${id}">${cabeza(id, MODULOS[id].titulo || app.nombre)}<div class="tarjeta-cuerpo">${cuerpo}</div></article>`;
 }
 
 function itemsAgenda() {
@@ -436,7 +440,7 @@ function recordatoriosSistema() {
 }
 
 function listaRecordatorios() {
-  const r = [...recordatoriosSistema()];
+  const r = [...recordatoriosSistema(), ...recordatoriosPc()];
   for (const id of Object.keys(MODULOS)) {
     const m = lecturas[id]?.modelo;
     if (!m) continue;
@@ -559,6 +563,66 @@ function tarjetaUmbral() {
   return `<article class="tarjeta" id="tarjeta-umbral" data-tarjeta="umbral">${cab()}<div class="tarjeta-cuerpo">${cuerpo}</div></article>`;
 }
 
+
+// ---------- Tu PC (el semáforo de tus equipos; lo publica el programa Semáforo por ntfy) ----------
+let lecturaPc = null; // { equipos, error, at }
+async function leerPc({ forzar = false } = {}) {
+  if (!pc.codigo()) { lecturaPc = null; return; }
+  if (!forzar && lecturaPc?.at && Date.now() - lecturaPc.at < 110e3) return;
+  try {
+    lecturaPc = { equipos: await pc.equipos(), at: Date.now() };
+  } catch (e) {
+    lecturaPc = { ...(lecturaPc || {}), error: e.message || String(e), at: Date.now() };
+  }
+  if (!document.querySelector("dialog[open]")) pintarTablero();
+}
+
+const NIVEL_PC = { verde: "sincronizado", amarillo: "pendiente", rojo: "error", gris: "sin-configurar" };
+const TEXTO_NIVEL_PC = { verde: "Todo en orden", amarillo: "Algo para mirar", rojo: "Algo falla", gris: "Revisando…" };
+
+function recordatoriosPc() {
+  const r = [];
+  for (const e of lecturaPc?.equipos || []) {
+    if (e.viejo) continue;
+    for (const p of e.partes || []) if (p.nivel === "rojo") r.push({ nivel: "alerta", app: null, orden: 1, texto: `${e.equipo}: ${p.nombre} · ${p.resumen}` });
+    if (e.mantenimiento?.pendientes) r.push({ nivel: "info", app: null, orden: 5, texto: `${e.equipo}: ${e.mantenimiento.pendientes} cosa${e.mantenimiento.pendientes === 1 ? "" : "s"} en el mantenimiento semanal` });
+  }
+  return r;
+}
+
+function tarjetaPc() {
+  const icono = `<span class="app-icono" style="--c:#4f7a5b">◐</span>`;
+  const enlazar = `<button type="button" class="boton fantasma boton-chico" data-accion="pc-enlazar">${pc.codigo() ? "Código" : "Enlazar"}</button>`;
+  const cab = `<div class="tarjeta-cabeza">${icono}<h2>Tu PC</h2><div class="espaciador"></div>${enlazar}</div>`;
+  let cuerpo;
+  if (!pc.codigo()) {
+    cuerpo = `<p class="vacio-chico">Enlaza el Semáforo para ver aquí cómo están tus equipos: GPU, internet, Syncthing, disco y respaldos. Copia el código en el PC (Semáforo → Ajustes → Tarjeta «Tu PC» en Inicio).</p>`;
+  } else if (!lecturaPc) {
+    cuerpo = `<p class="vacio-chico">Cargando…</p>`;
+  } else if (!lecturaPc.equipos) {
+    cuerpo = `<p class="vacio-chico">No pude leer el Semáforo: ${escapar(lecturaPc.error || "")}</p>`;
+  } else if (!lecturaPc.equipos.length) {
+    cuerpo = `<p class="vacio-chico">Aún no llega nada de tus equipos en las últimas 24 horas. Revisa que el Semáforo esté abierto y tenga este mismo código.</p>`;
+  } else {
+    cuerpo = lecturaPc.equipos.map((e) => {
+      const nivel = e.viejo ? "gris" : e.nivel || "gris";
+      const raros = (e.partes || []).filter((p) => p.nivel === "rojo" || p.nivel === "amarillo");
+      const filas = e.viejo ? "" : raros.length
+        ? `<ul class="filas">${raros.map((p) => `<li class="fila-recordatorio" data-nivel="${p.nivel === "rojo" ? "alerta" : "aviso"}">
+            <span class="icono-nivel" aria-hidden="true">${p.nivel === "rojo" ? "!" : "•"}</span>
+            <span class="fila-texto"><span class="fila-titulo">${escapar(p.nombre)}</span><span class="fila-meta">${escapar(p.resumen || "")}</span></span></li>`).join("")}</ul>`
+        : `<div class="lineas">${(e.partes || []).slice(0, 4).map((p) => `<div><span>${escapar(p.nombre)}</span><b>${escapar(p.resumen || "")}</b></div>`).join("")}</div>`;
+      return `<div class="equipo-pc">
+        <div class="fila-sistema"><span class="estado-sync" data-estado="${NIVEL_PC[nivel]}"><span class="punto"></span></span>
+          <span class="fila-texto"><span class="fila-titulo">${escapar(e.equipo || "PC")}</span>
+          <span class="fila-meta">${e.viejo ? `Sin noticias desde ${escapar(hace(e.t))} (apagado o sin internet)` : `${TEXTO_NIVEL_PC[nivel]} · ${escapar(hace(e.t))}`}</span></span></div>
+        ${filas}
+      </div>`;
+    }).join("") + (lecturaPc.error ? `<p class="nota-pie">Sin conexión: esto es lo último que llegó.</p>` : "");
+  }
+  return `<article class="tarjeta" id="tarjeta-pc" data-tarjeta="pc">${cab}<div class="tarjeta-cuerpo">${cuerpo}</div></article>`;
+}
+
 let modoEdicionAccesos = false;
 
 function pintarTablero() {
@@ -570,6 +634,7 @@ function pintarTablero() {
     if (t === "accesos") return tarjetaAccesos();
     if (t === "sistema") return tarjetaSistema();
     if (t === "umbral") return tarjetaUmbral();
+    if (t === "pc") return tarjetaPc();
     return tarjetaApp(t);
   });
   $("#tablero").innerHTML = html.join("");
@@ -898,6 +963,9 @@ document.addEventListener("click", (e) => {
     case "editar-accesos": modoEdicionAccesos = !modoEdicionAccesos; pintarTablero(); break;
     case "nuevo-acceso": abrirAcceso(); break;
     case "conectar": abrirConectar(); break;
+    case "pc-enlazar":
+      pc.abrirEnlazar({ alListo: () => { lecturaPc = null; pintarTablero(); leerPc({ forzar: true }); } });
+      break;
     case "umbral-conectar":
     case "umbral-estudiar":
       umbral.abrirEstudiar({ toast: mostrarToast });
@@ -1000,6 +1068,7 @@ sync.iniciar();
 await leerTodas();
 revisarNotificaciones();
 leerUmbral();
+leerPc();
 const MIN_REMOTA = 5 * 60 * 1000;
 if (navigator.onLine !== false && Date.now() - ultimaRemota > MIN_REMOTA) leerTodas({ remoto: true });
 
@@ -1009,6 +1078,7 @@ document.addEventListener("visibilitychange", () => {
   pintarPortada();
   leerTodas({ remoto: navigator.onLine !== false && Date.now() - ultimaRemota > MIN_REMOTA });
   leerUmbral();
+  leerPc();
 });
 window.addEventListener("online", () => leerTodas({ remoto: true }));
 window.addEventListener("offline", () => pintarBotonActualizar());
@@ -1023,6 +1093,7 @@ setInterval(() => {
   if (!$("#dialogo-ajustes").open && !document.querySelector("dialog[open]")) pintarTablero();
   revisarNotificaciones();
   leerUmbral();
+  leerPc();
 }, 60000);
 
 // Instalable y con copia sin conexión.

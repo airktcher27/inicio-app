@@ -3,7 +3,13 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.9.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.10.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.10.0 · Tu PC y Mis apps**
+- Tarjeta **Tu PC**: el semáforo de tus equipos (verde, amarillo o rojo) que publica el programa **Semáforo**: GPU, internet, Syncthing, disco, respaldos y programas abiertos. Lo que esté en rojo sale también en *Recordatorios*.
+  Para verla: en el PC, Semáforo → Ajustes → Tarjeta «Tu PC» en Inicio → **Copiar**; aquí, tarjeta Tu PC → **Enlazar** y pega el código. Llega cifrado por ntfy, como Umbral.
+  Si un equipo no publica nada en 75 minutos, la tarjeta dice que está apagado o sin internet.
+- Tarjeta **Mis apps**: lo que el revisor de **Vigía** encontró sobre tus apps: cuáles están en línea, cuál se cayó y qué GitHub Actions fallaron o se atrasaron (como la del Periódico). También sale en *Recordatorios*. Se lee como las demás apps: abre Vigía una vez en este dispositivo.
 
 **Novedades de la 0.7.1 · Portada mejor repartida:** la cuenta regresiva y las acciones a la izquierda, «Hoy» a la derecha a la misma altura (con un estado vacío centrado y un botón para agregar una tarea), y el resumen de las apps en una sola fila pareja a todo el ancho.
 
@@ -111,8 +117,9 @@ js/escritura.js      escribe y sube a otra app (acciones rápidas)
 js/acciones.js       formularios de tarea, gasto, comida y peso
 js/buscador.js       buscador global
 js/eco.js            le pregunta a Eco (el buscador por significado del PC)
+js/pc.js             tarjeta Tu PC: lee el estado cifrado que publica el Semáforo por ntfy
 js/avisos.js         notificaciones
-js/tarjetas/         semestre.js · finanzas.js · gym.js · biblioteca.js (resumen, agenda y recordatorios de cada app)
+js/tarjetas/         semestre.js · finanzas.js · gym.js · biblioteca.js · notas.js · viaje.js · vigia.js (resumen, agenda y recordatorios de cada app)
 js/comun/            el módulo común de sincronización (idéntico en todas las apps)
 ```
 

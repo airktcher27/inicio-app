@@ -15,6 +15,7 @@ export const APPS = {
   biblioteca: { nombre: "Biblioteca", carpeta: "biblioteca-app", db: "biblioteca", cfg: "biblioteca:sync", icono: "▤", color: "#7F77DD" },
   notas: { nombre: "Notas", carpeta: "notas-app", db: "notas", cfg: "notas:sync", icono: "✎", color: "#d9a21b" },
   viaje: { nombre: "Viaje", carpeta: "viaje-app", db: "viaje", cfg: "viaje:sync", icono: "✈", color: "#2b7fc4" },
+  vigia: { nombre: "Vigía", carpeta: "vigia-app", db: "vigia", cfg: "vigia:sync", icono: "◉", color: "#5b6fb8" },
 };
 
 // Dirección de cada app, al lado de Inicio: …/inicio-app/ → …/semestre-app/

@@ -533,3 +533,14 @@ html {
 /* Tarjeta de Notas: cada fila abre la nota */
 .fila-simple a.fila-texto { text-decoration: none; color: inherit; }
 .fila-simple a.fila-texto:hover .fila-titulo { text-decoration: underline; }
+
+/* Mis apps (Vigía) y Tu PC (Semáforo) */
+.apps-puntos { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0 4px; }
+.app-punto { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--texto-2); }
+.app-punto .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--sin-notas); flex-shrink: 0; }
+.app-punto[data-nivel="bien"] .punto { background: var(--bien); }
+.app-punto[data-nivel="duda"] .punto { background: var(--cuidado); }
+.app-punto[data-nivel="mal"] .punto { background: var(--riesgo); }
+.app-punto[data-nivel="mal"] { color: var(--texto); font-weight: 600; }
+.equipo-pc + .equipo-pc { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--borde); }
+.equipo-pc .filas, .equipo-pc .lineas { margin-top: 6px; }
