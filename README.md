@@ -5,6 +5,10 @@ Funciona en el PC (sirve como página de inicio del navegador) y en el celular (
 
 **Versión 0.15.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
 
+**Novedades de la 0.17.0 · Instrumentos**
+- Tarjeta de **Instrumentos**: tus pruebas favoritas (★), las que agregaste y cuántas validaciones colombianas nuevas trajo la búsqueda semanal. Si hay por revisar, sale también en *Recordatorios*. El buscador de Inicio encuentra las pruebas del catálogo.
+- Se lee como las demás apps: abre Instrumentos una vez en este dispositivo.
+
 **Novedades de la 0.16.0 · Dictamen**
 - Tarjeta de **Dictamen**: los dictámenes periciales en elaboración, cuántos requisitos del art. 226 les faltan y la próxima entrega. Las entregas de los próximos 3 días salen en *Recordatorios*. Por privacidad solo muestra el nombre corto o el radicado, nunca el nombre de la persona evaluada.
 - Se lee como las demás apps: abre Dictamen una vez en este dispositivo.
