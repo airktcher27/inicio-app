@@ -42,7 +42,8 @@ export function pintarResultados(grupos, consulta) {
   return grupos.map((g) => `<div class="grupo-busqueda">
     <div class="subtitulo"><span class="app-icono mini" style="--c:${g.color}">${escapar(g.icono)}</span> ${escapar(g.nombre)} <span class="contador">${g.total}</span></div>
     <ul class="filas">${g.items.map((x) => {
-      const href = g.id === "inicio" ? (x.url || "#") : urlApp(g.id) + (x.hash || "");
+      // Cada app puede dar el enlace exacto (p. ej. una sección de Tesis o una ficha de Instrumentos).
+      const href = x.url || (g.id === "inicio" ? "#" : urlApp(g.id) + (x.hash || ""));
       const attrs = x.cuenta ? `href="#" data-cuenta="${escapar(x.cuenta)}"` : `href="${escapar(href)}"${x.externo ? ' target="_blank" rel="noopener"' : ""}`;
       return `<li><a class="resultado ${x.hecha ? "hecho" : ""}" ${attrs}>
         <span class="fila-texto"><span class="fila-titulo">${escapar(x.titulo)}</span><span class="fila-meta">${escapar(x.detalle || "")}</span></span>
