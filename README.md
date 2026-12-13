@@ -3,7 +3,11 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.20.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.21.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.21.0 · Predio**
+- Tarjeta de **Predio**: cuántas buenas ofertas de apartamentos hay en tus zonas y rangos, las tres mejores de compra (abren el aviso en Predio) y cuántos guardaste. Si el revisor encontró buenas ofertas que aún no miras, o si Fincaraíz bloqueó la lectura, sale en *Recordatorios*.
+- Se lee como las demás apps: abre Predio una vez en este dispositivo.
 
 **Novedades de la 0.20.0 · Paideia**
 - Tarjeta de **Paideia**: el siguiente paso de tus rutas activas (abre la ruta), cuántas tarjetas tienes para repasar hoy y cuánto estudiaste hoy y esta semana. Sin metas ni rachas, como en Paideia. Si hay repaso pendiente, sale en *Hoy* como tarea sin hora. El buscador de Inicio encuentra tus rutas, recursos y conceptos del glosario.

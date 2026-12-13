@@ -23,6 +23,7 @@ import * as tesis from "./tarjetas/tesis.js";
 import * as pulso from "./tarjetas/pulso.js";
 import * as vineta from "./tarjetas/vineta.js";
 import * as paideia from "./tarjetas/paideia.js";
+import * as predio from "./tarjetas/predio.js";
 import { iniciarAcciones, abrirMenu, abrirAccion, completarTarea } from "./acciones.js";
 import * as umbral from "./umbral.js";
 import * as pc from "./pc.js";
@@ -30,7 +31,7 @@ import { buscar, pintarResultados } from "./buscador.js";
 import { buscarEnEco, abrirEnEco, pintarEco } from "./eco.js";
 import { estadoPermiso, pedirPermiso, ajustesAvisos, guardarAjustesAvisos, revisarAvisos, probarAviso } from "./avisos.js";
 
-const MODULOS = { semestre, paideia, finanzas, gym, alacena, biblioteca, tesis, dictamen, instrumentos, saber, notas, pulso, vineta, viaje, vigia, rumbo };
+const MODULOS = { semestre, paideia, finanzas, gym, alacena, biblioteca, tesis, dictamen, instrumentos, saber, notas, pulso, vineta, viaje, vigia, rumbo, predio };
 const TARJETAS = {
   agenda: "Hoy",
   recordatorios: "Recordatorios",
@@ -52,10 +53,11 @@ const TARJETAS = {
   pc: "Tu PC",
   vigia: "Mis apps",
   rumbo: "Rumbo",
+  predio: "Predio",
   accesos: "Accesos directos",
   sistema: "Estado de tus apps",
 };
-const ORDEN_INICIAL = ["agenda", "recordatorios", "viaje", "umbral", "pc", "semestre", "paideia", "finanzas", "gym", "alacena", "biblioteca", "tesis", "dictamen", "instrumentos", "saber", "notas", "pulso", "vineta", "rumbo", "vigia", "accesos", "sistema"];
+const ORDEN_INICIAL = ["agenda", "recordatorios", "viaje", "umbral", "pc", "semestre", "paideia", "finanzas", "gym", "alacena", "biblioteca", "tesis", "dictamen", "instrumentos", "saber", "notas", "pulso", "vineta", "rumbo", "predio", "vigia", "accesos", "sistema"];
 
 // Estilos del sistema de diseño "Apps de Mateo" (los colores están en css/temas.css).
 const ESTILOS = [
