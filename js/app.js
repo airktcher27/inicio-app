@@ -22,6 +22,7 @@ import * as alacena from "./tarjetas/alacena.js";
 import * as tesis from "./tarjetas/tesis.js";
 import * as pulso from "./tarjetas/pulso.js";
 import * as vineta from "./tarjetas/vineta.js";
+import * as paideia from "./tarjetas/paideia.js";
 import { iniciarAcciones, abrirMenu, abrirAccion, completarTarea } from "./acciones.js";
 import * as umbral from "./umbral.js";
 import * as pc from "./pc.js";
@@ -29,7 +30,7 @@ import { buscar, pintarResultados } from "./buscador.js";
 import { buscarEnEco, abrirEnEco, pintarEco } from "./eco.js";
 import { estadoPermiso, pedirPermiso, ajustesAvisos, guardarAjustesAvisos, revisarAvisos, probarAviso } from "./avisos.js";
 
-const MODULOS = { semestre, finanzas, gym, alacena, biblioteca, tesis, dictamen, instrumentos, saber, notas, pulso, vineta, viaje, vigia, rumbo };
+const MODULOS = { semestre, paideia, finanzas, gym, alacena, biblioteca, tesis, dictamen, instrumentos, saber, notas, pulso, vineta, viaje, vigia, rumbo };
 const TARJETAS = {
   agenda: "Hoy",
   recordatorios: "Recordatorios",
@@ -45,6 +46,7 @@ const TARJETAS = {
   notas: "Notas",
   pulso: "Pulso",
   vineta: "Viñeta",
+  paideia: "Paideia",
   viaje: "Viaje",
   umbral: "Umbral",
   pc: "Tu PC",
@@ -53,7 +55,7 @@ const TARJETAS = {
   accesos: "Accesos directos",
   sistema: "Estado de tus apps",
 };
-const ORDEN_INICIAL = ["agenda", "recordatorios", "viaje", "umbral", "pc", "semestre", "finanzas", "gym", "alacena", "biblioteca", "tesis", "dictamen", "instrumentos", "saber", "notas", "pulso", "vineta", "rumbo", "vigia", "accesos", "sistema"];
+const ORDEN_INICIAL = ["agenda", "recordatorios", "viaje", "umbral", "pc", "semestre", "paideia", "finanzas", "gym", "alacena", "biblioteca", "tesis", "dictamen", "instrumentos", "saber", "notas", "pulso", "vineta", "rumbo", "vigia", "accesos", "sistema"];
 
 // Estilos del sistema de diseño "Apps de Mateo" (los colores están en css/temas.css).
 const ESTILOS = [
@@ -85,6 +87,7 @@ function datosIniciales() {
       { id: "acc-gym", nombre: "Gym", url: "../gym-app/", icono: "🏋️" },
       { id: "acc-biblioteca", nombre: "Biblioteca", url: "../biblioteca-app/", icono: "📚" },
       { id: "acc-notas", nombre: "Notas", url: "../notas-app/", icono: "📝" },
+      { id: "acc-paideia", nombre: "Paideia", url: "../paideia-app/", icono: "Π" },
       { id: "acc-sia", nombre: "SIA UNAL", url: "https://sia.unal.edu.co", icono: "🎓" },
       { id: "acc-github", nombre: "GitHub", url: "https://github.com/airktcher27", icono: "🐙" },
       { id: "acc-mateostack", nombre: "mateostack", url: "https://mateostack.duckdns.org", icono: "🖥️" },

@@ -3,7 +3,15 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.18.1 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.20.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.20.0 · Paideia**
+- Tarjeta de **Paideia**: el siguiente paso de tus rutas activas (abre la ruta), cuántas tarjetas tienes para repasar hoy y cuánto estudiaste hoy y esta semana. Sin metas ni rachas, como en Paideia. Si hay repaso pendiente, sale en *Hoy* como tarea sin hora. El buscador de Inicio encuentra tus rutas, recursos y conceptos del glosario.
+- Se lee como las demás apps: abre Paideia web una vez en este dispositivo (la app de escritorio y la de Android guardan aparte; si en este navegador conectaste Paideia web, baja lo último del repo cifrado).
+- Acceso directo a Paideia en los accesos de fábrica (solo en un dispositivo que empieza de cero; en los demás, agrégalo con *Editar*).
+
+**Novedades de la 0.19.0 · Viñeta**
+- Tarjeta de **Viñeta**: capítulos nuevos por leer en tus series, próximos tomos y lo que leíste esta semana.
 
 **Novedades de la 0.18.1:** en el buscador, los resultados de Tesis, Instrumentos, Saber y Dictamen abren justo la sección, ficha o norma que encontraste (antes abrían solo la portada de la app).
 
@@ -155,7 +163,7 @@ js/buscador.js       buscador global
 js/eco.js            le pregunta a Eco (el buscador por significado del PC)
 js/pc.js             tarjeta Tu PC: lee el estado cifrado que publica el Semáforo por ntfy
 js/avisos.js         notificaciones
-js/tarjetas/         semestre.js · finanzas.js · gym.js · biblioteca.js · notas.js · viaje.js · vigia.js (resumen, agenda y recordatorios de cada app)
+js/tarjetas/         una por app: semestre.js · paideia.js · finanzas.js · gym.js · biblioteca.js · notas.js · vineta.js · viaje.js · vigia.js… (resumen, agenda y recordatorios de cada app)
 js/comun/            el módulo común de sincronización (idéntico en todas las apps)
 ```
 

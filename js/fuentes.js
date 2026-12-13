@@ -23,6 +23,7 @@ export const APPS = {
   instrumentos: { nombre: "Instrumentos", carpeta: "instrumentos-app", db: "instrumentos", cfg: "instrumentos:sync", icono: "Ψ", color: "#4a6fa5" },
   saber: { nombre: "Saber", carpeta: "saber-app", db: "saber", cfg: "saber:sync", icono: "◇", color: "#33452f" },
   rumbo: { nombre: "Rumbo", carpeta: "rumbo-app", db: "rumbo", cfg: "rumbo:sync", icono: "➶", color: "#33452f" },
+  paideia: { nombre: "Paideia", carpeta: "paideia-app", db: "paideia", cfg: "paideia:sync", icono: "Π", color: "#33452f" },
   vineta: { nombre: "Viñeta", carpeta: "vineta-app", db: "vineta", cfg: "vineta:sync", icono: "▦", color: "#e8604c" },
 };
 
