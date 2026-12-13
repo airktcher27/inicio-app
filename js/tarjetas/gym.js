@@ -67,7 +67,7 @@ export async function resumir(lectura, { hoy, ahora }) {
   };
 }
 
-const barra = (pct, estado = "") => `<div class="pista"><div class="relleno ${estado}" style="width:${Math.min(1, Math.max(0, pct)) * 100}%"></div></div>`;
+const barra = (pct, estado = "") => `<div class="pista"><div class="relleno mv-llena ${estado}" style="width:${Math.min(1, Math.max(0, pct)) * 100}%"></div></div>`;
 
 export function pintar(m) {
   const c = m.comida;

@@ -3,7 +3,13 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.21.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.22.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.22.0 · Sobrio y movimiento**
+- Estilo nuevo **Sobrio** en Ajustes → *Estilo* (claro, oscuro y negro): letra Plus Jakarta Sans guardada dentro de la app (funciona sin internet) y el resumen de apps en tarjetas de color pastel. Con Sobrio aparece la fila *Tono* con 12 colores; el tono es el mismo en todas tus apps de este equipo.
+- Fila **Movimiento** en Ajustes: *Según el sistema*, *Completo*, *Suave* (solo fundidos) o *Apagado*. Vale para todas tus apps de este equipo.
+- Efectos: la portada entra escalonada, las tarjetas aparecen al bajar, las cifras del resumen y de la cuenta regresiva cuentan al llegar (nunca con los montos ocultos), las barras y el anillo de «Tu día» se llenan, las tarjetas se levantan al pasar el cursor, los diálogos y avisos entran suaves, el check se dibuja al marcar una tarea, el cambio de estilo o modo se extiende en círculo desde el botón, la barra de arriba se encoge al bajar y aparece un botón para volver arriba.
+- Viene de la base común `diseno-apps` 1.0.0 (archivos `css/temas.css`, `css/fuentes-sobrio.css`, `css/movimiento.css`, `js/apariencia.js`, `js/movimiento.js` y `fuentes/`): no se editan aquí.
 
 **Novedades de la 0.21.0 · Predio**
 - Tarjeta de **Predio**: cuántas buenas ofertas de apartamentos hay en tus zonas y rangos, las tres mejores de compra (abren el aviso en Predio) y cuántos guardaste. Si el revisor encontró buenas ofertas que aún no miras, o si Fincaraíz bloqueó la lectura, sale en *Recordatorios*.

@@ -37,7 +37,7 @@ export function pintar(m) {
     ? `<ul class="filas">${m.leyendo.slice(0, 4).map((e) => `<li class="fila-libro">
         <span class="fila-texto"><span class="fila-titulo">${escapar(e.titulo)}</span>
           <span class="fila-meta">${escapar(e.autores)}${e.fuente ? ` · ${e.fuente === "papel" ? "papel" : "lector"}` : ""}${e.ultimaVez ? ` · ${escapar(hace(new Date(e.ultimaVez).getTime()))}` : ""}</span>
-          ${e.avance != null ? `<div class="pista"><div class="relleno" style="width:${Math.round(e.avance * 100)}%"></div></div>` : ""}</span>
+          ${e.avance != null ? `<div class="pista"><div class="relleno mv-llena" style="width:${Math.round(e.avance * 100)}%"></div></div>` : ""}</span>
         <span class="porcentaje">${e.avance != null ? `${Math.round(e.avance * 100)} %` : ""}</span></li>`).join("")}</ul>`
     : `<p class="vacio-chico">Nada a medias.</p>`);
   if (m.rutas.length) {

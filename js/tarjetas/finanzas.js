@@ -96,7 +96,7 @@ export async function resumir(lectura, { hoy }) {
   return { hayCuentas: accounts.length > 0, ruta, net, monedas, totales, presupuesto, tarjetas, deudas, metas, deudaTotales: debtTot, hoy, cuentas, categorias, buscables };
 }
 
-const barra = (pct, estado = "") => `<div class="pista"><div class="relleno ${estado}" style="width:${Math.min(1, Math.max(0, pct)) * 100}%"></div></div>`;
+const barra = (pct, estado = "") => `<div class="pista"><div class="relleno mv-llena ${estado}" style="width:${Math.min(1, Math.max(0, pct)) * 100}%"></div></div>`;
 
 export function pintar(m) {
   if (!m.hayCuentas) return `<p class="vacio-chico">Aún no hay cuentas en Finanzas.</p>`;

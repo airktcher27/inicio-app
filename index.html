@@ -20,57 +20,64 @@
         panel: "family=Space+Grotesk:wght@400;500;600;700&family=DotGothic16",
         gatitos: "family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800",
         tinta: "family=Montserrat:wght@500;600;700;800&family=Nunito:wght@400;600;700;800",
+        sobrio: "", // Sobrio trae su letra dentro de la app (css/fuentes-sobrio.css)
       };
       const a = JSON.parse(localStorage.getItem("inicio:apariencia") || "{}");
       const raiz = document.documentElement;
-      const estilo = FUENTES[a.estilo] ? a.estilo : "sereno";
+      const estilo = Object.prototype.hasOwnProperty.call(FUENTES, a.estilo) ? a.estilo : "sereno";
       const modo = a.tema === "claro" || a.tema === "oscuro" || a.tema === "negro" ? a.tema
         : (matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro");
       raiz.dataset.estilo = estilo;
       raiz.dataset.modo = modo;
       raiz.dataset.tema = modo === "claro" ? "claro" : "oscuro";
-      document.getElementById("fuentes-estilo").href = "https://fonts.googleapis.com/css2?" + FUENTES[estilo] + "&display=swap";
+      const enlace = document.getElementById("fuentes-estilo");
+      if (FUENTES[estilo]) enlace.href = "https://fonts.googleapis.com/css2?" + FUENTES[estilo] + "&display=swap"; else enlace.removeAttribute("href");
       if (a.fondo) document.querySelector('meta[name="theme-color"]').setAttribute("content", a.fondo);
     } catch {}
   </script>
-  <link rel="stylesheet" href="css/temas.css?v=0.7.2">
-  <link rel="stylesheet" href="css/estilos.css?v=0.7.2">
-  <link rel="stylesheet" href="css/gatitos.css?v=0.7.2">
+  <script src="js/apariencia.js?v=0.22.0"></script>
+  <link rel="stylesheet" href="css/temas.css?v=0.22.0">
+  <link rel="stylesheet" href="css/fuentes-sobrio.css?v=0.22.0">
+  <link rel="stylesheet" href="css/movimiento.css?v=0.22.0">
+  <link rel="stylesheet" href="css/estilos.css?v=0.22.0">
+  <link rel="stylesheet" href="css/gatitos.css?v=0.22.0">
+  <script src="js/movimiento.js?v=0.22.0" defer></script>
 </head>
 <body>
-  <header class="barra">
-    <div class="marca"><span class="marca-icono" aria-hidden="true">⌂</span><span class="marca-texto">Inicio</span></div>
+  <header class="barra mv-cabecera">
+    <div class="marca"><span class="marca-icono" aria-hidden="true">⌂</span><span class="marca-texto mv-cabecera-titulo">Inicio</span></div>
     <div class="espaciador"></div>
-    <button id="boton-actualizar" class="boton fantasma estado-sync" data-estado="sincronizado" title="Traer lo último de tus apps">
+    <button id="boton-actualizar" class="boton fantasma estado-sync mv-presiona" data-estado="sincronizado" title="Traer lo último de tus apps">
       <span class="punto"></span><span class="texto">Al día</span>
     </button>
-    <button id="boton-montos" class="boton boton-icono" aria-pressed="false" title="Ocultar montos" aria-label="Ocultar montos"></button>
-    <button id="boton-ajustes" class="boton boton-icono" title="Ajustes" aria-label="Ajustes">⚙︎</button>
+    <button id="boton-montos" class="boton boton-icono mv-presiona" aria-pressed="false" title="Ocultar montos" aria-label="Ocultar montos"></button>
+    <button id="boton-ajustes" class="boton boton-icono mv-presiona" title="Ajustes" aria-label="Ajustes">⚙︎</button>
   </header>
 
   <main>
     <div id="avisos"></div>
-    <section class="portada-inicio">
+    <section class="portada-inicio mv-entra" style="--i:0">
       <p id="fecha-hoy" class="fecha-hoy"></p>
       <h1 id="saludo">Hola</h1>
     </section>
-    <div class="buscador">
+    <div class="buscador mv-entra" style="--i:1">
       <input type="search" id="campo-buscar" placeholder="Buscar en todas tus apps…  ( / )" autocomplete="off" spellcheck="false" aria-label="Buscar en todas tus apps">
       <div id="resultados" class="resultados oculto" role="region" aria-live="polite"></div>
     </div>
     <div class="rejilla-inicio">
-      <section id="destacada" class="zona-destacada" aria-label="Cuentas regresivas"></section>
-      <nav id="acciones-rapidas" class="acciones-rapidas" aria-label="Acciones rápidas"></nav>
-      <section id="resumen-apps" class="resumen-apps" aria-label="Tus apps"></section>
-      <section id="zona-hoy" class="zona-hoy"></section>
+      <section id="destacada" class="zona-destacada mv-entra" style="--i:2" aria-label="Cuentas regresivas"></section>
+      <nav id="acciones-rapidas" class="acciones-rapidas mv-entra" style="--i:3" aria-label="Acciones rápidas"></nav>
+      <section id="resumen-apps" class="resumen-apps mv-entra" style="--i:4" aria-label="Tus apps"></section>
+      <section id="zona-hoy" class="zona-hoy mv-entra" style="--i:3"></section>
     </div>
     <div id="tablero" class="tablero"></div>
   </main>
 
-  <button type="button" id="boton-agregar" class="boton-flotante" aria-label="Acción rápida" title="Acción rápida (N)">＋</button>
+  <button type="button" id="boton-agregar" class="boton-flotante mv-presiona" aria-label="Acción rápida" title="Acción rápida (N)">＋</button>
+  <button type="button" class="mv-arriba" aria-label="Volver arriba" title="Volver arriba">↑</button>
 
   <!-- Menú de acciones rápidas -->
-  <dialog id="dialogo-menu" class="dialogo-chico">
+  <dialog id="dialogo-menu" class="dialogo-chico mv-dialogo">
     <div class="dialogo-cuerpo">
       <h2>Agregar rápido</h2>
       <div id="menu-acciones" class="menu-acciones"></div>
@@ -78,7 +85,7 @@
   </dialog>
 
   <!-- Tarea (Semestre) -->
-  <dialog id="dialogo-tarea">
+  <dialog id="dialogo-tarea" class="mv-dialogo">
     <form method="dialog" id="form-tarea">
       <div class="dialogo-cuerpo">
         <h2>Tarea nueva <span class="sutil">· Semestre</span></h2>
@@ -106,7 +113,7 @@
   </dialog>
 
   <!-- Gasto o ingreso (Finanzas) -->
-  <dialog id="dialogo-gasto">
+  <dialog id="dialogo-gasto" class="mv-dialogo">
     <form method="dialog" id="form-gasto">
       <div class="dialogo-cuerpo">
         <h2>Movimiento <span class="sutil">· Finanzas</span></h2>
@@ -134,7 +141,7 @@
   </dialog>
 
   <!-- Comida (Gym) -->
-  <dialog id="dialogo-comida">
+  <dialog id="dialogo-comida" class="mv-dialogo">
     <form method="dialog" id="form-comida">
       <div class="dialogo-cuerpo">
         <h2>Comida <span class="sutil">· Gym, hoy</span></h2>
@@ -154,7 +161,7 @@
   </dialog>
 
   <!-- Peso (Gym) -->
-  <dialog id="dialogo-peso" class="dialogo-chico">
+  <dialog id="dialogo-peso" class="dialogo-chico mv-dialogo">
     <form method="dialog" id="form-peso">
       <div class="dialogo-cuerpo">
         <h2>Peso de hoy <span class="sutil">· Gym</span></h2>
@@ -170,7 +177,7 @@
   </dialog>
 
   <!-- Ajustes -->
-  <dialog id="dialogo-ajustes">
+  <dialog id="dialogo-ajustes" class="mv-dialogo">
     <div class="dialogo-cuerpo">
       <h2>Ajustes</h2>
       <div class="ajustes-seccion">
@@ -185,6 +192,15 @@
           <button type="button" data-tema="oscuro">Oscuro</button>
           <button type="button" data-tema="negro">Negro</button>
         </div>
+      </div>
+      <div class="ajustes-seccion" id="seccion-tono" hidden>
+        <h3>Tono <span class="sutil">(de Sobrio, en todas tus apps)</span></h3>
+        <div id="opciones-tono"></div>
+      </div>
+      <div class="ajustes-seccion">
+        <h3>Movimiento <span class="sutil">(en este dispositivo)</span></h3>
+        <div id="opciones-movimiento"></div>
+        <p class="ap-ayuda">Suave deja solo fundidos. Apagado quita todo el movimiento en todas tus apps de este equipo.</p>
       </div>
       <div class="ajustes-seccion">
         <h3>Saludo</h3>
@@ -214,7 +230,7 @@
   </dialog>
 
   <!-- Acceso directo -->
-  <dialog id="dialogo-acceso">
+  <dialog id="dialogo-acceso" class="mv-dialogo">
     <form method="dialog" id="form-acceso">
       <div class="dialogo-cuerpo">
         <h2 id="titulo-acceso">Nuevo acceso</h2>
@@ -235,7 +251,7 @@
   </dialog>
 
   <!-- Cuenta regresiva -->
-  <dialog id="dialogo-cuenta">
+  <dialog id="dialogo-cuenta" class="mv-dialogo">
     <form method="dialog" id="form-cuenta">
       <div class="dialogo-cuerpo">
         <h2 id="titulo-cuenta">Nueva cuenta regresiva</h2>
@@ -255,7 +271,7 @@
   </dialog>
 
   <!-- Conectar con GitHub -->
-  <dialog id="dialogo-conectar">
+  <dialog id="dialogo-conectar" class="mv-dialogo">
     <form method="dialog" id="form-conectar">
       <div class="dialogo-cuerpo">
         <h2>Conectar Inicio con GitHub</h2>
@@ -277,7 +293,7 @@
   </dialog>
 
   <!-- Contraseña de cifrado -->
-  <dialog id="dialogo-desbloquear">
+  <dialog id="dialogo-desbloquear" class="mv-dialogo">
     <form method="dialog" id="form-desbloquear">
       <div class="dialogo-cuerpo">
         <h2 id="titulo-contrasena">Escribe tu contraseña de cifrado</h2>
@@ -294,6 +310,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="js/app.js?v=0.7.2"></script>
+  <script type="module" src="js/app.js?v=0.22.0"></script>
 </body>
 </html>

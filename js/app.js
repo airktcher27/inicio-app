@@ -76,6 +76,9 @@ const ESTILOS = [
   { id: "tinta", nombre: "Tinta", muestra: ["#ffffff", "#111111", "#e4e3de", "#111111"],
     letra: "Montserrat, Nunito, sans-serif", peso: 800,
     fuentes: "family=Montserrat:wght@500;600;700;800&family=Nunito:wght@400;600;700;800" },
+  // Sobrio viene de la base común (diseno-apps): su letra va dentro de la app, sin Google Fonts.
+  window.Apariencia?.ESTILO_SOBRIO || { id: "sobrio", nombre: "Sobrio", muestra: ["#edf4fd", "#12161b", "#d4e6ff", "#ffffff"],
+    letra: "'Plus Jakarta Sans', system-ui, sans-serif", peso: 700, fuentes: null },
 ];
 
 // Ids fijos: dos dispositivos que empiezan de cero no duplican los accesos.
@@ -161,9 +164,11 @@ function aplicarApariencia() {
   raiz.dataset.estilo = estilo.id;
   raiz.dataset.modo = modo;
   raiz.dataset.tema = modo === "claro" ? "claro" : "oscuro";
-  const href = `https://fonts.googleapis.com/css2?${estilo.fuentes}&display=swap`;
   const enlace = $("#fuentes-estilo");
-  if (enlace && enlace.href !== href) enlace.href = href;
+  if (enlace && estilo.fuentes) {
+    const href = `https://fonts.googleapis.com/css2?${estilo.fuentes}&display=swap`;
+    if (enlace.href !== href) enlace.href = href;
+  } else if (enlace) enlace.removeAttribute("href");
   const fondo = getComputedStyle(raiz).getPropertyValue("--bg").trim() || "#1a1d18";
   $('meta[name="theme-color"]').setAttribute("content", fondo);
   try {
@@ -172,6 +177,32 @@ function aplicarApariencia() {
   } catch {}
 }
 matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => aplicarApariencia());
+
+// ---------- movimiento (base común diseno-apps: js/movimiento.js) ----------
+// Cifra que cuenta al llegar a ella (efecto 7). Solo si el número escrito se puede volver a escribir
+// idéntico al terminar; si no (montos ocultos, "4/5", "—"…), queda quieta.
+const FORMATOS_CUENTA = {};
+function cuenta(texto) {
+  const m = /^([^\d]*?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?([^\d]*)$/.exec(String(texto));
+  if (!m || estado.ocultarMontos && /[$•]/.test(texto)) return "";
+  const dec = m[3] ? m[3].length : 0;
+  const valor = Number(m[2].replace(/\./g, "") + (m[3] ? `.${m[3]}` : ""));
+  const f = (FORMATOS_CUENTA[dec] ||= new Intl.NumberFormat("es-CO", { minimumFractionDigits: dec, maximumFractionDigits: dec }));
+  if (!isFinite(valor) || m[1] + f.format(valor) + m[4] !== String(texto)) return "";
+  return ` data-mv-cuenta="${valor}" data-mv-decimales="${dec}" data-mv-prefijo="${escapar(m[1])}" data-mv-sufijo="${escapar(m[4])}"`;
+}
+// Cambio de estilo o modo: el color nuevo se extiende desde el botón (efecto 11).
+function conTransicionDeTema(evento, cambio) {
+  if (window.Movimiento?.cambiarTema) window.Movimiento.cambiarTema(evento, cambio); else cambio();
+}
+// Al tocar «Marcar como hecha», el check se dibuja de una vez, antes de que la tarea salga de la lista (efecto 12).
+function dibujarCheck(boton) {
+  const trazo = boton.querySelector("svg path");
+  if (trazo) { trazo.classList.add("mv-trazo"); trazo.setAttribute("pathLength", "1"); }
+  boton.classList.add("marcando");
+}
+// El tono de Sobrio o el movimiento cambiaron (aquí o en otra app): el color de la barra del sistema sigue al fondo.
+document.addEventListener("apariencia:cambio", () => aplicarApariencia());
 
 // ---------- montos ocultos ----------
 const OJO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -290,19 +321,19 @@ function pintarDestacada() {
     const n = diferenciaDias(hoy, primera.fecha);
     const d = deISO(primera.fecha);
     const c = cuando(n);
-    tarjeta = `<button type="button" class="destacada" data-cuenta="${escapar(primera.id)}" title="Editar cuenta regresiva">
+    tarjeta = `<button type="button" class="destacada mv-vivo" data-cuenta="${escapar(primera.id)}" title="Editar cuenta regresiva">
       ${DECORADO}
       <span class="destacada-texto">
         <span class="etiqueta-destacada">Cuenta regresiva</span>
         <span class="destacada-titulo">${escapar(primera.icono && !/^⏳$/.test(primera.icono) ? `${primera.icono} ` : "")}${escapar(primera.nombre)}</span>
         <span class="destacada-detalle">${d.getDate()} de ${MESES[d.getMonth()]}</span>
       </span>
-      <span class="destacada-cifra ${c.unidad ? "" : "palabra"}">${c.cifra}${c.unidad ? `<small>${c.unidad}</small>` : ""}</span>
+      <span class="destacada-cifra ${c.unidad ? "" : "palabra"}">${c.unidad ? `<span${cuenta(c.cifra)}>${c.cifra}</span><small>${c.unidad}</small>` : c.cifra}</span>
     </button>`;
   } else {
     const { hechos, total } = progresoDia();
     const pct = total ? hechos / total : 0;
-    const r = 34, largo = 2 * Math.PI * r;
+    const r = 34;
     tarjeta = `<div class="destacada sin-cuenta">
       ${DECORADO}
       <span class="destacada-texto">
@@ -310,16 +341,16 @@ function pintarDestacada() {
         <span class="destacada-titulo">${total ? (hechos === total ? "Todo listo por hoy." : `Te queda${total - hechos === 1 ? "" : "n"} ${total - hechos} para hoy.`) : "Día libre en tu agenda."}</span>
         <span class="destacada-detalle">${total ? `${hechos} de ${total} hechas` : "Agrega una cuenta regresiva para verla aquí."}</span>
       </span>
-      <svg class="anillo" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" class="anillo-pista"/><circle cx="42" cy="42" r="${r}" class="anillo-relleno" stroke-dasharray="${(pct * largo).toFixed(1)} ${largo.toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle">${Math.round(pct * 100)}%</text></svg>
+      <svg class="anillo" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" class="anillo-pista"/><circle cx="42" cy="42" r="${r}" class="anillo-relleno mv-anillo" pathLength="100" style="--valor:${(pct * 100).toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle"${cuenta(`${Math.round(pct * 100)}%`)}>${Math.round(pct * 100)}%</text></svg>
     </div>`;
   }
   const chips = resto.map((c) => {
     const n = diferenciaDias(hoy, c.fecha);
     const x = cuando(n);
-    return `<button type="button" class="cuenta ${n <= 7 ? "pronto" : ""}" data-cuenta="${escapar(c.id)}">
+    return `<button type="button" class="cuenta mv-presiona ${n <= 7 ? "pronto" : ""}" data-cuenta="${escapar(c.id)}">
       <span class="cuenta-texto"><b>${x.cifra}${x.unidad ? ` ${x.unidad}` : ""}</b><span>${escapar(c.nombre)}</span></span></button>`;
   }).join("");
-  $("#destacada").innerHTML = `${tarjeta}<div class="cuentas">${chips}<button type="button" class="cuenta nueva" data-cuenta="nueva">＋ Cuenta regresiva</button></div>`;
+  $("#destacada").innerHTML = `${tarjeta}<div class="cuentas">${chips}<button type="button" class="cuenta nueva mv-presiona" data-cuenta="nueva">＋ Cuenta regresiva</button></div>`;
 }
 
 // ---------- acciones rápidas ----------
@@ -338,7 +369,7 @@ function pintarAcciones() {
   ];
   $("#acciones-rapidas").innerHTML = opciones.map((o) => {
     const ok = !!lecturas[o.app]?.lectura?.existe;
-    return `<button type="button" class="accion-rapida" data-abrir-accion="${o.id}" ${ok ? "" : "disabled"} title="${ok ? `${o.nombre} a ${APPS[o.app].nombre}` : `Abre ${APPS[o.app].nombre} una vez en este dispositivo`}">
+    return `<button type="button" class="accion-rapida mv-presiona" data-abrir-accion="${o.id}" ${ok ? "" : "disabled"} title="${ok ? `${o.nombre} a ${APPS[o.app].nombre}` : `Abre ${APPS[o.app].nombre} una vez en este dispositivo`}">
       <span class="accion-icono"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS_ACCION[o.id]}</svg></span>
       <span class="accion-nombre">${o.nombre}</span></button>`;
   }).join("");
@@ -355,11 +386,11 @@ function pintarResumen() {
     let r = null;
     if (x?.modelo && MODULOS[id].mini) { try { r = MODULOS[id].mini(x.modelo); } catch (e) { console.error(e); } }
     const cuerpo = r
-      ? `<span class="mini-cifra">${escapar(r.cifra)}${r.unidad ? ` <small>${escapar(r.unidad)}</small>` : ""}</span>
-         ${r.pct != null ? `<span class="pista"><span class="relleno ${r.pct > 1.05 ? "mal" : ""}" style="width:${Math.min(1, Math.max(0, r.pct)) * 100}%"></span></span>` : ""}
+      ? `<span class="mini-cifra"><span${id === "finanzas" && estado.ocultarMontos ? "" : cuenta(r.cifra)}>${escapar(r.cifra)}</span>${r.unidad ? ` <small>${escapar(r.unidad)}</small>` : ""}</span>
+         ${r.pct != null ? `<span class="pista"><span class="relleno mv-llena ${r.pct > 1.05 ? "mal" : ""}" style="width:${Math.min(1, Math.max(0, r.pct)) * 100}%"></span></span>` : ""}
          <span class="mini-detalle">${escapar(r.detalle || "")}</span>`
       : `<span class="mini-detalle">${!x ? "Cargando…" : x.error ? "No se pudo leer" : "Ábrela una vez en este dispositivo"}</span>`;
-    return `<a class="mini-app" href="#tarjeta-${id}" data-ir="${id}"><span class="mini-etiqueta">${escapar(app.nombre)}</span>${cuerpo}</a>`;
+    return `<a class="mini-app mv-vivo" href="#tarjeta-${id}" data-ir="${id}"><span class="mini-etiqueta">${escapar(app.nombre)}</span>${cuerpo}</a>`;
   }).join("");
 }
 
@@ -515,7 +546,7 @@ function tarjetaSistema() {
     return `<li class="fila-sistema">
       <span class="estado-sync" data-estado="${e}"><span class="punto"></span></span>
       <span class="fila-texto"><span class="fila-titulo">${escapar(app.nombre)}</span><span class="fila-meta">${escapar(txt)}</span>
-        ${t ? `<span class="espacio"><span class="pista"><span class="relleno ${pct > 0.7 ? "cuidado" : ""}" style="width:${Math.max(pct * 100, 0.8)}%"></span></span><span>${t.kb < 1024 ? `${t.kb} KB` : `${(t.kb / 1024).toFixed(1)} MB`} de 1 GB</span></span>` : ""}</span>
+        ${t ? `<span class="espacio"><span class="pista"><span class="relleno mv-llena ${pct > 0.7 ? "cuidado" : ""}" style="width:${Math.max(pct * 100, 0.8)}%"></span></span><span>${t.kb < 1024 ? `${t.kb} KB` : `${(t.kb / 1024).toFixed(1)} MB`} de 1 GB</span></span>` : ""}</span>
     </li>`;
   });
   const c = sync.config;
@@ -659,6 +690,7 @@ function pintarTablero() {
     return tarjetaApp(t);
   });
   $("#tablero").innerHTML = html.join("");
+  for (const t of $("#tablero").children) t.classList.add("mv-aparece"); // aparecen al bajar (S1)
   pintarDestacada();
   pintarAcciones();
   pintarResumen();
@@ -772,6 +804,11 @@ for (const sel of ["#aviso-tareas", "#aviso-resumen", "#hora-resumen"]) {
 
 function pintarAjustesApariencia() {
   for (const b of $("#opciones-tema").children) b.setAttribute("aria-pressed", String(b.dataset.tema === temaDispositivo()));
+  $("#seccion-tono").hidden = estado.datos.ajustes.estilo !== "sobrio";
+  if (window.Apariencia) {
+    if (!$("#seccion-tono").hidden) Apariencia.pintarTonos($("#opciones-tono"));
+    Apariencia.pintarMovimiento($("#opciones-movimiento"));
+  }
   const actual = estado.datos.ajustes.estilo;
   $("#opciones-estilo").innerHTML = ESTILOS.map((x) => `<button type="button" class="estilo-opcion" data-estilo="${x.id}" aria-pressed="${x.id === actual}">
     <span class="mini" style="background:${x.muestra[0]}" aria-hidden="true"><i style="background:${x.muestra[1]}"></i><i style="background:${x.muestra[2]}"></i><i style="background:${x.muestra[3]}"></i></span>
@@ -791,14 +828,14 @@ $("#opciones-tema").addEventListener("click", (e) => {
   const b = e.target.closest("[data-tema]");
   if (!b) return;
   try { localStorage.setItem(K_TEMA, b.dataset.tema); } catch {}
-  aplicarApariencia();
+  conTransicionDeTema(e, aplicarApariencia);
   pintarAjustesApariencia();
 });
 $("#opciones-estilo").addEventListener("click", (e) => {
   const b = e.target.closest("[data-estilo]");
   if (!b) return;
   estado.datos.ajustes.estilo = b.dataset.estilo;
-  aplicarApariencia();
+  conTransicionDeTema(e, aplicarApariencia);
   pintarAjustesApariencia();
   guardar();
 });
@@ -839,18 +876,25 @@ const TEXTO_SYNC = {
 };
 
 function pintarAvisoSync(e, mensaje) {
+  const html = htmlAvisoSync(e, mensaje);
   const avisos = $("#avisos");
+  if (avisos.dataset.html === html) return; // igual que antes: no se vuelve a animar
+  avisos.dataset.html = html;
+  avisos.innerHTML = html;
+}
+function htmlAvisoSync(e, mensaje) {
   if (e === ESTADOS.ERROR) {
-    avisos.innerHTML = `<div class="aviso alerta"><p><b>Inicio no se pudo sincronizar.</b> ${escapar(mensaje)} Tus cambios siguen en este dispositivo.</p>
+    return `<div class="aviso alerta mv-aviso"><p><b>Inicio no se pudo sincronizar.</b> ${escapar(mensaje)} Tus cambios siguen en este dispositivo.</p>
       <button class="boton" data-accion="reintentar">Reintentar</button></div>`;
   } else if (e === ESTADOS.BLOQUEADO) {
-    avisos.innerHTML = `<div class="aviso alerta"><p>${escapar(mensaje || "Escribe tu contraseña de cifrado para sincronizar Inicio en este dispositivo.")}</p>
+    return `<div class="aviso alerta mv-aviso"><p>${escapar(mensaje || "Escribe tu contraseña de cifrado para sincronizar Inicio en este dispositivo.")}</p>
       <button class="boton primario" data-accion="desbloquear">Escribir contraseña</button></div>`;
   } else if (e === ESTADOS.SIN_CONFIGURAR && !preferencia("aviso-sync-oculto", false)) {
-    avisos.innerHTML = `<div class="aviso"><p>Tus accesos y cuentas regresivas están solo en este dispositivo. Conecta Inicio a GitHub para tenerlos también en el celular.</p>
+    return `<div class="aviso mv-aviso"><p>Tus accesos y cuentas regresivas están solo en este dispositivo. Conecta Inicio a GitHub para tenerlos también en el celular.</p>
       <button class="boton primario" data-accion="conectar">Conectar</button>
       <button class="boton fantasma" data-accion="ocultar-aviso-sync">Después</button></div>`;
-  } else avisos.innerHTML = "";
+  }
+  return "";
 }
 
 function pintarAjustesSync() {
@@ -945,13 +989,13 @@ let temporizadorToast;
 function mostrarToast(texto, { deshacer = null } = {}) {
   document.querySelector(".toast")?.remove();
   const t = document.createElement("div");
-  t.className = "toast";
+  t.className = "toast mv-aviso";
   t.setAttribute("role", "status");
   t.innerHTML = `<span>${escapar(texto)}</span>${deshacer ? "<button type=\"button\">Deshacer</button>" : ""}`;
   if (deshacer) $("button", t).onclick = () => { t.remove(); deshacer(); };
   (document.querySelector("dialog[open]") || document.body).append(t);
   clearTimeout(temporizadorToast);
-  temporizadorToast = setTimeout(() => t.remove(), deshacer ? 7000 : 4500);
+  temporizadorToast = setTimeout(() => (window.Movimiento ? Movimiento.quitar(t) : t.remove()), deshacer ? 7000 : 4500);
 }
 
 // ---------- clics generales ----------
@@ -960,7 +1004,12 @@ document.addEventListener("click", (e) => {
   const completar = e.target.closest("[data-completar]");
   if (completar) {
     completar.disabled = true;
-    completarTarea(completar.dataset.completar).catch((err) => mostrarToast(err.message || String(err)));
+    dibujarCheck(completar);
+    completarTarea(completar.dataset.completar).catch((err) => {
+      completar.disabled = false;
+      completar.classList.remove("marcando");
+      mostrarToast(err.message || String(err));
+    });
     return;
   }
   const accion = e.target.closest("[data-abrir-accion]");
@@ -999,7 +1048,13 @@ document.addEventListener("click", (e) => {
     }
     case "desbloquear": sync.sincronizar({ interactivo: true }); break;
     case "reintentar": case "sincronizar-ya": sync.sincronizar({ interactivo: true }); break;
-    case "ocultar-aviso-sync": guardarPreferencia("aviso-sync-oculto", true); $("#avisos").innerHTML = ""; break;
+    case "ocultar-aviso-sync": {
+      guardarPreferencia("aviso-sync-oculto", true);
+      const aviso = $("#avisos .aviso");
+      $("#avisos").dataset.html = "";
+      if (aviso && window.Movimiento) Movimiento.quitar(aviso); else $("#avisos").innerHTML = "";
+      break;
+    }
     case "olvidar-clave":
       if (confirm("¿Olvidar la contraseña de Inicio en este dispositivo? Se pedirá otra vez al sincronizar.")) sync.olvidarContrasena();
       break;

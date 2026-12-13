@@ -481,6 +481,27 @@ button.circulo svg { width: 11px; height: 11px; }
 button.circulo:hover, button.circulo:focus-visible { color: var(--p); background: color-mix(in srgb, var(--p) 18%, transparent); }
 .toast button { border: 0; background: transparent; color: var(--fondo); font-weight: 700; cursor: pointer; text-decoration: underline; margin-left: 10px; }
 
+/* ----- Movimiento y Sobrio (base común diseno-apps: css/movimiento.css) ----- */
+/* Check que se dibuja al marcar una tarea como hecha, antes de que salga de la lista */
+.punto-hoy.marcando { border: 0; background: var(--acento); color: var(--sobre-acento); }
+button.circulo.marcando { color: var(--p); background: color-mix(in srgb, var(--p) 18%, transparent); }
+/* «Volver arriba» encima del botón ＋, en la misma columna */
+.mv-arriba {
+  right: calc(max(20px, env(safe-area-inset-right)) + 4px);
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 68px);
+  font-size: 20px; line-height: 1;
+}
+/* Gatitos y Tinta pintan la barra de arriba en tinta: la cabecera que se encoge no la tapa */
+:is(html[data-estilo="gatitos"], html[data-estilo="tinta"]) .barra.mv-cabecera::before { display: none; }
+/* Sobrio: el resumen de apps en tarjetas de color pastel */
+html[data-estilo="sobrio"] .mini-app { background: var(--tarjeta-1); color: var(--tinta-tarjeta); }
+html[data-estilo="sobrio"] .mini-app:nth-child(4n + 2) { background: var(--tarjeta-2); }
+html[data-estilo="sobrio"] .mini-app:nth-child(4n + 3) { background: var(--tarjeta-3); }
+html[data-estilo="sobrio"] .mini-app:nth-child(4n + 4) { background: var(--tarjeta-4); }
+html[data-estilo="sobrio"] .mini-app :is(.mini-etiqueta, .mini-detalle, .mini-cifra small) { color: var(--tinta-tarjeta-suave); }
+html[data-estilo="sobrio"] .mini-app .pista { background: color-mix(in srgb, var(--tinta-tarjeta) 12%, transparent); }
+html[data-estilo="sobrio"] .mini-app .relleno:not(.mal) { background: var(--tinta-tarjeta); }
+
 /* ----- Celular ----- */
 @media (max-width: 760px) {
   .barra { padding: 10px 12px; gap: 6px; padding-top: max(10px, env(safe-area-inset-top)); }

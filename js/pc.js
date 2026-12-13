@@ -79,6 +79,7 @@ export function abrirEnlazar({ alListo = () => {} } = {}) {
   if (!dlg) {
     dlg = document.createElement("dialog");
     dlg.id = "dialogo-pc";
+    dlg.className = "mv-dialogo";
     document.body.append(dlg);
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   }
