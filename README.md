@@ -3,7 +3,11 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.22.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.23.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.23.0 · Pizarras**
+- La tarjeta de *Notas* muestra tus **pizarras** más recientes (Notas 0.5.0 en adelante) con su miniatura; tocar una la abre en Notas. Las pizarras también se marcan en *Recientes*, se cuentan aparte y el buscador encuentra lo que escribiste en ellas.
+- Las miniaturas se leen de este dispositivo (la base `notas-pizarras` que crea Notas): si en este equipo todavía no abriste Notas después de crear una pizarra en otro, aparece sin imagen hasta que Notas sincronice.
 
 **Novedades de la 0.22.0 · Sobrio y movimiento**
 - Estilo nuevo **Sobrio** en Ajustes → *Estilo* (claro, oscuro y negro): letra Plus Jakarta Sans guardada dentro de la app (funciona sin internet) y el resumen de apps en tarjetas de color pastel. Con Sobrio aparece la fila *Tono* con 12 colores; el tono es el mismo en todas tus apps de este equipo.

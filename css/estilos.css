@@ -565,3 +565,13 @@ html {
 .app-punto[data-nivel="mal"] { color: var(--texto); font-weight: 600; }
 .equipo-pc + .equipo-pc { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--borde); }
 .equipo-pc .filas, .equipo-pc .lineas { margin-top: 6px; }
+
+/* Pizarras de Notas (0.23.0) */
+.pizarras-inicio { list-style: none; margin: 4px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.pizarras-inicio a { display: flex; flex-direction: column; gap: 3px; text-decoration: none; color: inherit; min-width: 0; }
+.pizarra-inicio-imagen { display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-control, 10px); border: 1px solid var(--borde); background: var(--surface, #fff); }
+.pizarra-inicio-imagen img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pizarra-inicio-imagen.sin-imagen { font-size: 12.5px; color: var(--texto-3); }
+.pizarra-inicio-titulo { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pizarras-inicio a:hover .pizarra-inicio-titulo { text-decoration: underline; }
+.pizarras-inicio a:focus-visible .pizarra-inicio-imagen { outline: 2px solid var(--accent); outline-offset: 2px; }

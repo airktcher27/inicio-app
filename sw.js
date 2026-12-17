@@ -1,6 +1,6 @@
 // Copia sin conexión de Inicio. También guarda los módulos que Inicio usa de tus otras apps
 // (…/semestre-app/js/calculos.js, …/finanzas-app/ledger.js…), para que las tarjetas abran sin internet.
-const CACHE = "inicio-v0.22.0";
+const CACHE = "inicio-v0.23.0";
 const ARCHIVOS = [
   "./", "index.html", "css/temas.css", "css/estilos.css", "css/gatitos.css",
   "css/fuentes-sobrio.css", "css/movimiento.css", "js/apariencia.js", "js/movimiento.js",

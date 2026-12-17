@@ -112,7 +112,7 @@ export async function leerApp(id, { remoto = false } = {}) {
     ultimaSync: local?.meta.lastSync || null,
     pendiente: !!(local?.meta.cambioLocal && local.meta.cambioLocal > (local.meta.lastSync || 0)),
     remoto: null,
-    extra: { inventario: local?.meta.inventario || null },
+    extra: { inventario: local?.meta.inventario || null, miniaturas: id === "notas" ? await leerMiniaturasPizarras() : null },
     repo: cfg ? `${cfg.owner}/${cfg.repo}` : null,
   };
   if (!remoto || !local || !cfg || !local.meta.syncKey) return r;
@@ -132,6 +132,24 @@ export async function leerApp(id, { remoto = false } = {}) {
     r.remoto = { ok: false, error: e.code || (e instanceof TypeError ? "SIN_CONEXION" : "ERROR"), mensaje: e.message };
   }
   return r;
+}
+
+// Miniaturas de las pizarras de Notas (desde 0.5.0 viven en su propia base "notas-pizarras").
+// Solo lectura y solo de este dispositivo: Notas las baja al sincronizar.
+async function leerMiniaturasPizarras() {
+  let db = null;
+  try {
+    db = await abrirSiExiste("notas-pizarras");
+    if (!db) return {};
+    const filas = await pedir(db.transaction("records", "readonly").objectStore("records").getAll());
+    const r = {};
+    for (const f of filas) if (f.col === "escenas" && !f.deleted && f.miniatura) r[f.id] = f.miniatura;
+    return r;
+  } catch {
+    return {};
+  } finally {
+    db?.close();
+  }
 }
 
 // Tamaño de cada repo de datos (KB), según GitHub. Se guarda 6 h para no preguntar a cada rato.
