@@ -26,10 +26,13 @@ export const APPS = {
   paideia: { nombre: "Paideia", carpeta: "paideia-app", db: "paideia", cfg: "paideia:sync", icono: "Π", color: "#33452f" },
   predio: { nombre: "Predio", carpeta: "predio-app", db: "predio", cfg: "predio:sync", icono: "⌂", color: "#33452f" },
   vineta: { nombre: "Viñeta", carpeta: "vineta-app", db: "vineta", cfg: "vineta:sync", icono: "▦", color: "#e8604c" },
+  hoy: { nombre: "Hoy", carpeta: "hoy-app", db: "hoy", cfg: "hoy:sync", icono: "◐", color: "#b48a3c" },
+  // Taller vive dentro de Inicio (taller.html) con su propia base y su repo taller-datos.
+  taller: { nombre: "Taller", carpeta: "inicio-app", pagina: "taller.html", db: "taller", cfg: "taller:sync", icono: "⚒", color: "#7c6695" },
 };
 
 // Dirección de cada app, al lado de Inicio: …/inicio-app/ → …/semestre-app/
-export const urlApp = (id) => new URL(`../${APPS[id].carpeta}/`, location.href).href;
+export const urlApp = (id) => new URL(`../${APPS[id].carpeta}/${APPS[id].pagina || ""}`, location.href).href;
 
 function leerConfig(id) {
   try {

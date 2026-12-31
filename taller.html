@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141119">
+<title>Taller</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fuentes-sobrio.css?v=0.24.0">
+<link rel="stylesheet" href="css/taller.css?v=0.24.0">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="volver" href="./" aria-label="Volver a Inicio">‹ Inicio</a>
+    <div class="marca">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="5" fill="#d7bf86"/><circle cx="16" cy="16" r="10" fill="none" stroke="#c3b0de" stroke-width="1.6"/><circle cx="16" cy="16" r="14.5" fill="none" stroke="#c3b0de" stroke-width="1" stroke-dasharray="2 3"/><circle cx="26" cy="16" r="2.6" fill="#86d3a6"/></svg>
+      Taller
+    </div>
+    <span class="hoy" id="hoy"></span>
+    <span class="sp"></span>
+    <label class="busca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg><input id="q" type="search" placeholder="Buscar app o pendiente" aria-label="Buscar app o pendiente"></label>
+    <button class="btn oro" id="abrirRev" type="button">Revisión de la semana</button>
+    <button class="btn zenb" id="zenB" type="button" aria-pressed="false" title="Atajo: tecla Z"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15c3-4 13-4 16 0"/><path d="M7 19c2.5-2 7.5-2 10 0"/><circle cx="12" cy="7" r="3"/></svg>Modo zen</button>
+    <button class="btn sync" id="syncB" type="button" data-e=""><i></i><span id="syncT">Conectar</span></button>
+  </div>
+</header>
+
+<section id="bienvenida" class="band" hidden>
+  <div class="wrap">
+    <div class="vacio-grande">
+      <h2 id="bvT">Conecta Taller</h2>
+      <p id="bvP">Taller lee lo que deja el revisor cada noche en tu repo privado <b>taller-datos</b>, cifrado como tus otras apps.</p>
+      <ol id="bvL">
+        <li>Ten a mano el token de Hoy y Taller (Contents de lectura y escritura sobre hoy-datos y taller-datos).</li>
+        <li>Toca Conectar y pega tu usuario, el repo y el token.</li>
+        <li>Escribe la contraseña de cifrado de Taller, la misma que pusiste en el secreto TALLER_CLAVE.</li>
+      </ol>
+      <button class="btn oro" id="bvB" type="button">Conectar</button>
+    </div>
+  </div>
+</section>
+
+<section id="zen" aria-label="Modo zen">
+  <div class="wrap">
+    <p class="hola" id="zenF"></p>
+    <h1 id="zenT">Tres cosas para hoy</h1>
+    <ul class="zl" id="zenL"></ul>
+    <p class="quedan" id="zenQ"></p>
+    <h2>Tus activos</h2>
+    <div class="act" id="zenA"></div>
+    <p class="calma" id="zenC"></p>
+  </div>
+</section>
+
+<main>
+<section class="portada">
+  <div class="wrap">
+    <div class="cab1">
+      <div>
+        <h1 id="titulo">Tu mesa de trabajo</h1>
+        <p class="sub">Cada pieza es un proyecto. Las grandes son tus activos; las medianas tienen algo pendiente; las chicas están al día. Toca una para ver solo lo suyo.</p>
+      </div>
+      <div class="orden" role="group" aria-label="Ordenar la mesa">
+        <button type="button" data-o="atencion" aria-pressed="true">Por atención</button>
+        <button type="button" data-o="area" aria-pressed="false">Por área</button>
+        <button type="button" data-o="reciente" aria-pressed="false">Por último cambio</button>
+      </div>
+    </div>
+    <div class="mesa" id="mesa"></div>
+    <div class="claves">
+      <span><i style="background:var(--nok)"></i>Al día</span>
+      <span><i style="background:var(--ngold)"></i>Tiene pendientes</span>
+      <span><i style="background:var(--nbad)"></i>Algo falla</span>
+      <span>La barrita de abajo se acorta cuanto más tiempo pasa sin cambios</span>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:28px" id="toca">
+  <div class="wrap">
+    <div class="toca">
+      <div class="cab"><h2>Te toca</h2><span class="cuenta" id="cuenta"></span><span class="solo" id="solo"><span id="soloT"></span><button type="button" id="soloX" aria-label="Ver todos los proyectos">×</button></span></div>
+      <div class="prog"><i id="progi"></i></div>
+      <div class="progt" id="progt"></div>
+      <form class="anotar" id="anotar" autocomplete="off">
+        <input name="texto" required maxlength="160" placeholder="Anota algo que te toca" aria-label="Qué te toca">
+        <select name="proyecto" aria-label="De qué proyecto"></select>
+        <input name="minutos" type="number" min="1" max="600" value="5" aria-label="Minutos">
+        <button class="btn suave" type="submit">Anotar</button>
+      </form>
+      <div class="chips" id="chips" role="group" aria-label="Filtrar pendientes"></div>
+      <div class="lista" id="lista"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="instT">Cómo está todo</h2>
+    <p class="lead">Cada equipo y cada grupo de apps con su luz. El EliteDesk reporta cada 15 minutos; si deja de hacerlo, su tarjeta lo dice.</p>
+    <div class="inst" id="inst"></div>
+      </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2 id="pulsoT">Tus repos, día a día</h2>
+    <p class="lead">El último cambio de cada repo en los últimos 20 días. Toca un día para ver qué se movió.</p>
+    <div class="pulso">
+      <div class="dias" id="dias"></div>
+      <div class="det" id="det"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Tres activos, el resto en calma</h2>
+    <p class="lead">Un proyecto activo tiene meta y fin. Lo terminado pasa a mantenimiento y deja de pedir atención. Lo cambias en la revisión de la semana.</p>
+    <div class="tab" id="tab"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap" id="pie">Lo arma el revisor de tus repos cada noche; el EliteDesk deja su estado cada 15 minutos. Lo que marcas o anotas aquí se guarda cifrado en taller-datos y el revisor lo respeta.</div>
+</footer>
+
+<dialog id="rev" aria-labelledby="rvT">
+  <div class="rv">
+    <div class="pasos"><i></i><i></i><i></i><i></i></div>
+    <div id="rvC"></div>
+    <div class="rvb">
+      <button class="btn suave" id="rvAtras" type="button">Atrás</button>
+      <button class="btn oro" id="rvSig" type="button">Siguiente</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="forma" id="dConectar" aria-labelledby="dcT">
+  <form id="fConectar" method="dialog">
+    <h2 id="dcT">Conectar Taller</h2>
+    <p>Se guarda solo en este navegador. El token necesita Contents de lectura y escritura sobre taller-datos.</p>
+    <label>Usuario de GitHub<input name="usuario" required value="airktcher27" autocapitalize="off" spellcheck="false"></label>
+    <label>Repo de datos<input name="repo" required value="taller-datos" autocapitalize="off" spellcheck="false"></label>
+    <label>Token<input name="token" type="password" required autocomplete="off" spellcheck="false"></label>
+    <p class="err" id="dcErr"></p>
+    <div class="botones"><button class="btn suave" type="button" id="dcNo">Cancelar</button><button class="btn oro" type="submit">Conectar</button></div>
+  </form>
+</dialog>
+
+<dialog class="forma" id="dClave" aria-labelledby="dkT">
+  <form id="fClave" method="dialog">
+    <h2 id="dkT">Contraseña de cifrado</h2>
+    <p id="dkP">La de Taller: la misma del secreto TALLER_CLAVE.</p>
+    <label>Contraseña<input name="clave" type="password" required autocomplete="current-password"></label>
+    <div class="botones"><button class="btn suave" type="button" id="dkNo">Ahora no</button><button class="btn oro" type="submit">Seguir</button></div>
+  </form>
+</dialog>
+
+<div id="aviso" role="status"><span id="avisoT"></span><button id="deshacer" type="button">Deshacer</button></div>
+<script type="module" src="js/taller.js?v=0.24.0"></script>
+</body>
+</html>

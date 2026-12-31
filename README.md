@@ -3,7 +3,12 @@
 Tu día de un vistazo: lo que toca hoy, los recordatorios y un resumen de *Semestre*, *Finanzas*, *Gym* y *Biblioteca*.
 Funciona en el PC (sirve como página de inicio del navegador) y en el celular (instalable), con tema automático, claro, oscuro o **negro** (OLED).
 
-**Versión 0.23.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+**Versión 0.24.0 · Fase 1 (panel) + Fase 2 (acciones rápidas, buscador y notificaciones)**
+
+**Novedades de la 0.24.0 · Taller y Hoy**
+- Página nueva **Taller** (`taller.html`): tu mesa de proyectos. Cada pieza es un proyecto (grandes los 3 activos, medianas las que tienen algo pendiente, chicas las que están al día), con tres formas de ordenarla. Debajo, *Te toca*: los pendientes que el revisor nocturno detecta solo (ramas de más, Actions que fallan, secretos que faltan, etiquetas de programas nativos) y los que anotas tú, con botón de hecho y deshacer y el comando listo para copiar. También el estado del EliteDesk, del revisor y de la central, tus repos día a día, la **revisión de la semana** (elige tus 3 activos) y el **modo zen** (tecla Z: solo tres cosas para hoy).
+- Taller guarda cifrado en su propio repo `taller-datos` (base local `taller`, configuración `taller:sync`). Lo llena el revisor del repo privado `taller` cada noche y el ayudante del EliteDesk cada 15 minutos. Lo que marcas, anotas o cambias aquí lo respeta el revisor.
+- Tarjetas nuevas: **Taller** (pendientes, activos y cómo está el EliteDesk) y **Tu foco de hoy**, que lee la app *Hoy* (lo que elegiste, si ya lo registraste y si te falta elegir mañana). Aparecen solas cuando abres esas apps una vez en el dispositivo.
 
 **Novedades de la 0.23.0 · Pizarras**
 - La tarjeta de *Notas* muestra tus **pizarras** más recientes (Notas 0.5.0 en adelante) con su miniatura; tocar una la abre en Notas. Las pizarras también se marcan en *Recientes*, se cuentan aparte y el buscador encuentra lo que escribiste en ellas.
