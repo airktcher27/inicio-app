@@ -1,4 +1,4 @@
-/* Apps de Mateo — movimiento.js 1.0.0
+/* Apps de Mateo — movimiento.js 1.2.0
    Cargar con defer, después de apariencia.js:  <script src="js/movimiento.js?v=…" defer></script>
    Se activa solo: busca las clases mv-* en la página y en todo lo que la app pinte después.
    API en window.Movimiento: transicion, cambiarTema, entrada, contar, reordenar, quitar, ocultar,
@@ -325,6 +325,12 @@
     });
   }
 
+  /* ---------- Menú "Más" de la barra de abajo: se cierra al elegir una sección ---------- */
+  document.addEventListener("click", function (e) {
+    var menu = e.target.closest && e.target.closest(".pestanas-extra");
+    if (menu && e.target.closest("a, button") && menu.matches(":popover-open")) menu.hidePopover();
+  });
+
   /* ---------- Entre páginas: si el movimiento está apagado, se salta la transición ---------- */
   window.addEventListener("pageswap", function (e) { if (e.viewTransition && apagado()) e.viewTransition.skipTransition(); });
   window.addEventListener("pagereveal", function (e) { if (e.viewTransition && apagado()) e.viewTransition.skipTransition(); });
@@ -348,7 +354,7 @@
   else arrancar();
 
   window.Movimiento = {
-    version: "1.0.0",
+    version: "1.2.0",
     nivel: nivel, iniciar: iniciar, entrada: entrada, transicion: transicion, cambiarTema: cambiarTema,
     contar: contar, reordenar: reordenar, quitar: quitar, ocultar: ocultar
   };

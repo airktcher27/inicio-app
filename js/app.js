@@ -383,7 +383,7 @@ function pintarAcciones() {
 function pintarResumen() {
   const a = estado.datos.ajustes;
   // Viaje solo aparece en el resumen cuando hay un viaje próximo o en curso.
-  const ids = [...(lecturas.viaje?.modelo?.viaje ? ["viaje"] : []), "finanzas", "semestre", "gym", "biblioteca"].filter((id) => !a.ocultas.includes(id));
+  const ids = [...(lecturas.viaje?.modelo?.viaje ? ["viaje"] : []), "finanzas", "semestre", "gym", "biblioteca"].filter((id) => !a.ocultas.includes(id) && !sinAbrir(id));
   $("#resumen-apps").innerHTML = ids.map((id) => {
     const app = APPS[id];
     const x = lecturas[id];
@@ -409,6 +409,14 @@ function cabeza(id, titulo, extra = "") {
     <div class="espaciador"></div>
     ${app ? `<a class="abrir" href="${escapar(urlApp(id))}">Abrir ›</a>` : ""}
   </div>`;
+}
+
+// Apps que nunca se han abierto en este dispositivo: en vez de una tarjeta vacía por cada una, van juntas en una sola.
+const sinAbrir = (id) => Boolean(lecturas[id] && !lecturas[id].error && !lecturas[id].lectura?.existe);
+function tarjetaSinAbrir(ids) {
+  return `<article class="tarjeta" id="tarjeta-sin-abrir"><div class="tarjeta-cabeza"><h2>Por abrir aquí</h2></div><div class="tarjeta-cuerpo">
+    <p class="vacio-chico">Abre cada app una vez en este dispositivo y su resumen aparecerá aquí.</p>
+    <div class="apps-por-abrir">${ids.map((id) => `<a class="chip" id="tarjeta-${id}" href="${escapar(urlApp(id))}">${escapar(APPS[id].nombre)}</a>`).join("")}</div></div></article>`;
 }
 
 function tarjetaApp(id) {
@@ -685,7 +693,8 @@ function pintarTablero() {
   const a = estado.datos.ajustes;
   const visibles = a.tarjetas.filter((t) => !a.ocultas.includes(t));
   $("#zona-hoy").innerHTML = visibles.includes("agenda") ? tarjetaAgenda() : "";
-  const html = visibles.filter((t) => t !== "agenda").map((t) => {
+  const porAbrir = visibles.filter((t) => MODULOS[t] && sinAbrir(t));
+  const html = visibles.filter((t) => t !== "agenda" && !porAbrir.includes(t)).map((t) => {
     if (t === "recordatorios") return tarjetaRecordatorios();
     if (t === "accesos") return tarjetaAccesos();
     if (t === "sistema") return tarjetaSistema();
@@ -693,6 +702,7 @@ function pintarTablero() {
     if (t === "pc") return tarjetaPc();
     return tarjetaApp(t);
   });
+  if (porAbrir.length) html.push(tarjetaSinAbrir(porAbrir));
   $("#tablero").innerHTML = html.join("");
   for (const t of $("#tablero").children) t.classList.add("mv-aparece"); // aparecen al bajar (S1)
   pintarDestacada();
@@ -894,7 +904,7 @@ function htmlAvisoSync(e, mensaje) {
     return `<div class="aviso alerta mv-aviso"><p>${escapar(mensaje || "Escribe tu contraseña de cifrado para sincronizar Inicio en este dispositivo.")}</p>
       <button class="boton primario" data-accion="desbloquear">Escribir contraseña</button></div>`;
   } else if (e === ESTADOS.SIN_CONFIGURAR && !preferencia("aviso-sync-oculto", false)) {
-    return `<div class="aviso mv-aviso"><p>Tus accesos y cuentas regresivas están solo en este dispositivo. Conecta Inicio a GitHub para tenerlos también en el celular.</p>
+    return `<div class="aviso-conectar mv-aviso"><p>Sin copia en GitHub<span class="aviso-detalle">: tus accesos y cuentas regresivas están solo en este dispositivo</span></p>
       <button class="boton primario" data-accion="conectar">Conectar</button>
       <button class="boton fantasma" data-accion="ocultar-aviso-sync">Después</button></div>`;
   }
