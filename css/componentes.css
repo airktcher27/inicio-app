@@ -1,0 +1,241 @@
+/* Apps de Mateo — componentes.css 1.2.0
+   Piezas comunes: escala de letra, título, botones, campos, chips, aviso Conectar, tarjeta destacada,
+   foco de teclado, cabecera y navegación. Se carga después de temas.css y movimiento.css, y antes de estilos.css.
+   La estructura vale para los 6 estilos (las apps ya no llevan su copia); lo que es propio de Sobrio va en variables.
+   Fuente única: el repo diseno-apps. No edites esta copia dentro de una app. */
+
+/* ---------- Medidas ---------- */
+:root {
+  /* Escala de letra: estos 6 tamaños y ninguno más. */
+  --letra-1: 12px;  /* notas mínimas, barra de abajo */
+  --letra-2: 14px;  /* texto secundario, etiquetas */
+  --letra-3: 16px;  /* texto, botones, campos */
+  --letra-4: 20px;  /* título de tarjeta, diálogo o grupo */
+  --letra-5: 28px;  /* título de la vista */
+  --letra-6: 40px;  /* cifra grande */
+
+  --peso-titulo: 500;
+  --etiqueta-caja: uppercase;
+  --toque: 38px;                                  /* alto mínimo de lo que se toca */
+  --toque-chico: 32px;
+  --radio-boton: 12px;
+  --radio-tarjeta-chica: var(--radius-card);
+  --foco: var(--accent);
+  --alto-barra: 64px;
+  --alto-nav: 0px;                                /* lo que ocupa la barra de abajo */
+}
+[data-estilo="sereno"] { --peso-titulo: 400; }
+[data-estilo="panel"] { --peso-titulo: 600; --radio-boton: 8px; }
+:is([data-estilo="panel"], [data-estilo="gatitos"], [data-estilo="tinta"]) { --foco: var(--ink); }
+[data-estilo="sobrio"] {
+  --peso-titulo: 700;
+  --etiqueta-caja: none; --tracking-etiqueta: 0;  /* etiquetas en minúscula normal, sin espaciado */
+  --radio-tarjeta-chica: 18px;                    /* 28 px solo en tarjetas grandes */
+}
+@media (max-width: 760px), (pointer: coarse) {
+  :root { --toque: 44px; --toque-chico: 44px; }
+}
+@media (max-width: 760px) {
+  :root { --alto-nav: 64px; }
+}
+
+/* ---------- Foco de teclado ----------
+   --foco cambia donde el acento no se vería (sobre la tarjeta destacada, la barra de abajo o un botón ya lleno). */
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+[tabindex="-1"]:focus-visible { outline: none; }  /* recibe el foco por código (al cambiar de vista), no con Tab */
+:is(.chip, .segmentado button)[aria-pressed="true"],
+.pestanas [aria-current]:not([aria-current="false"]) { --foco: var(--on-accent); }
+.segmentado button:focus-visible, .pestanas :is(a, button):focus-visible { outline-offset: -5px; }
+
+/* ---------- Títulos y etiquetas ---------- */
+h1, .titulo {
+  font-family: var(--font-display); font-size: var(--letra-5); font-weight: var(--peso-titulo);
+  line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; margin: 0;
+}
+.titulo-tarjeta { font-family: var(--font-display); font-size: var(--letra-4); font-weight: var(--peso-titulo); line-height: 1.25; margin: 0; }
+.subtitulo {
+  display: flex; align-items: center; gap: 8px; margin: 24px 2px 12px;
+  font-size: var(--letra-2); font-weight: 700; color: var(--muted);
+  text-transform: var(--etiqueta-caja); letter-spacing: var(--tracking-etiqueta, 0);
+}
+.contador { color: var(--muted); font-weight: 500; }
+.pestanas .contador, [aria-pressed="true"] .contador { color: inherit; }
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: var(--toque); min-width: var(--toque); padding: 6px 14px;
+  border: 1px solid var(--line); border-radius: var(--radio-boton);
+  background: var(--surface); color: inherit; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.boton:hover { background: var(--surface-2); }
+.boton.primario { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.boton.primario:hover { filter: brightness(1.07); }
+.boton.peligro { color: var(--alert); }
+.boton.fantasma { border-color: transparent; background: transparent; }
+.boton.fantasma:hover { background: var(--surface-2); }
+.boton:disabled { opacity: .5; cursor: default; }
+.boton-icono { padding: 0; }
+.boton-icono svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.boton-chico { min-height: var(--toque-chico); min-width: var(--toque-chico); padding: 2px 10px; }
+
+/* Enlace con forma de texto: el área que se toca crece sin mover el renglón. */
+.enlace { border: 0; background: none; padding: 12px 0; margin: -12px 0; color: var(--enlace, var(--accent)); font: inherit; font-weight: 600; cursor: pointer; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--toque-chico); padding: 4px 14px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: inherit; font-size: var(--letra-2); text-decoration: none; cursor: pointer;
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+.segmentado { display: inline-flex; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radio-boton); overflow: hidden; }
+.segmentado button { flex: 1 1 auto; min-height: var(--toque); border: 0; background: var(--surface); padding: 6px 14px; cursor: pointer; }
+.segmentado button + button { border-left: 1px solid var(--line); }
+.segmentado button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- Campos: el borde se distingue (3:1) de la tarjeta y del fondo ---------- */
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"])), select, textarea {
+  min-height: var(--toque); padding: 8px 12px; min-width: 0;
+  border: 1px solid var(--linea-campo); border-radius: var(--radio-boton); background: var(--surface); color: inherit;
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+:is(input[type="checkbox"], input[type="radio"]) { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+.campo { display: block; margin-bottom: 12px; }
+.campo > span { display: block; font-size: var(--letra-2); color: var(--muted); margin-bottom: 4px; }
+.campo :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { width: 100%; }
+.casilla { display: flex; gap: 10px; align-items: center; min-height: var(--toque); cursor: pointer; }
+
+/* ---------- Aviso Conectar: una sola línea, con los dos botones juntos ----------
+   <div class="aviso-conectar"><p>Sin copia en GitHub<span class="aviso-detalle">: …</span></p>
+     <button class="boton primario">Conectar</button><button class="boton fantasma">Después</button></div> */
+.aviso-conectar {
+  display: flex; align-items: center; gap: 4px; margin-bottom: 16px; padding: 5px 5px 5px 16px;
+  border: 1px solid var(--line); border-radius: var(--radio-tarjeta-chica); background: var(--surface); font-size: var(--letra-2);
+}
+.aviso-conectar p { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aviso-conectar .boton { flex: none; padding-inline: 12px; }
+@media (max-width: 760px) { .aviso-detalle { display: none; } }
+
+/* ---------- Tarjetas ---------- */
+.tarjeta { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 16px 18px; }
+.tarjeta.chica { border-radius: var(--radio-tarjeta-chica); }
+:is(.destacada, .tarjeta-destacada) {
+  --foco: var(--on-destacada); position: relative;
+  background: var(--destacada); color: var(--on-destacada); border-color: transparent; border-radius: var(--radius-card); padding: 22px 24px;
+}
+:is(.destacada, .tarjeta-destacada) .boton { background: transparent; color: inherit; border-color: currentColor; }
+:is(.destacada, .tarjeta-destacada) .boton.primario { background: var(--on-destacada); color: var(--destacada); border-color: var(--on-destacada); }
+
+/* ---------- Cabecera ---------- */
+.barra {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px;
+  min-height: var(--alto-barra); padding: 8px 20px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+}
+.marca { display: flex; align-items: center; gap: 10px; min-height: var(--toque); font-family: var(--font-display); font-size: var(--letra-4); font-weight: 600; color: inherit; text-decoration: none; }
+.marca-icono { width: 30px; height: 30px; border-radius: 9px; flex: none; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
+.marca-icono svg { width: 19px; height: 19px; }
+.espaciador { flex: 1; }
+.estado-sync { font-size: var(--letra-2); color: var(--muted); }
+
+/* ---------- Navegación ----------
+   <nav class="pestanas"> va como hermana de la cabecera, justo después (no adentro: su desenfoque atraparía la barra de abajo).
+   Dentro, botones o enlaces con <span class="ico"><svg/></span><span>Texto</span> y aria-current en la activa.
+   Celular: barra de abajo. Escritorio: pestañas arriba; en pantallas anchas suben al renglón de la cabecera. */
+.pestanas {
+  position: sticky; top: var(--alto-barra); z-index: 9; display: flex; justify-content: center; gap: 4px; padding: 8px 12px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+}
+.pestanas :is(a, button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--toque); padding: 6px 14px;
+  border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--muted);
+  font-size: var(--letra-2); font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer;
+}
+.pestanas :is(a, button):hover { background: var(--surface-2); }
+.pestanas [aria-current]:not([aria-current="false"]) { background: var(--accent); color: var(--on-accent); }
+.pestanas .ico { display: inline-flex; }
+.pestanas .ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Más de 5 secciones: las 4 primeras quedan en la barra de abajo y el resto va en el menú "Más".
+   <button type="button" class="pestana-mas" popovertarget="mas-secciones"><span class="ico"><svg/></span><span>Más</span></button>
+   <div class="pestanas-extra" id="mas-secciones" popover> …las demás opciones, iguales a las otras… </div>
+   En escritorio el botón no sale y las opciones van en fila con las demás. El menú se cierra solo al elegir (movimiento.js). */
+.pestana-mas { display: none !important; }
+.pestanas-extra { display: contents; }
+
+@media (min-width: 761px) { .pestanas { overflow-x: auto; justify-content: safe center; scrollbar-width: none; } }
+@media (min-width: 1001px) {
+  html:not([data-estilo="gatitos"], [data-estilo="tinta"]) .pestanas:not(:has(.pestanas-extra)) {
+    top: 0; z-index: 11; width: fit-content; height: var(--alto-barra); align-items: center;
+    margin: calc(-1 * var(--alto-barra)) auto 0; padding-block: 0;
+    background: none; backdrop-filter: none; border: 0;
+  }
+}
+@media (min-width: 1280px) {
+  html:not([data-estilo="gatitos"], [data-estilo="tinta"]) .pestanas:has(.pestanas-extra) {
+    top: 0; z-index: 11; width: fit-content; height: var(--alto-barra); align-items: center;
+    margin: calc(-1 * var(--alto-barra)) auto 0; padding-block: 0;
+    background: none; backdrop-filter: none; border: 0;
+  }
+}
+@media (max-width: 760px) {
+  .barra { min-height: calc(60px + env(safe-area-inset-top, 0px)); padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; gap: 8px; }
+  .estado-sync .texto { display: none; }
+  .pestanas {
+    --foco: var(--on-rail);
+    position: fixed; inset: auto 0 0; z-index: 30; justify-content: space-around; gap: 4px;
+    min-height: var(--alto-nav); padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--rail); backdrop-filter: none; border-width: 1px 0 0;
+  }
+  [data-estilo="sobrio"] .pestanas { border-top-color: transparent; }
+  .pestanas :is(a, button) {
+    flex: 1 1 0; min-width: 0; min-height: 52px; flex-direction: column; gap: 2px; padding: 4px 2px; border-radius: 14px;
+    font-size: var(--letra-1); color: color-mix(in srgb, var(--on-rail) 76%, var(--rail));
+  }
+  .pestanas :is(a, button):hover { background: color-mix(in srgb, var(--on-rail) 10%, transparent); }
+  .pestanas [aria-current]:not([aria-current="false"]) { background: var(--accent); color: var(--on-accent); }
+  .pestanas .ico svg { width: 22px; height: 22px; }
+  .pestana-mas { display: inline-flex !important; }
+  .pestanas:has(.pestanas-extra [aria-current]:not([aria-current="false"])) .pestana-mas { background: var(--accent); color: var(--on-accent); }
+  .pestanas-extra { display: none; }
+  .pestanas-extra:popover-open {
+    --foco: var(--accent);
+    position: fixed; inset: auto 8px calc(var(--alto-nav) + 8px + env(safe-area-inset-bottom, 0px)) auto; width: min(260px, calc(100vw - 16px));
+    display: grid; gap: 2px; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 20px;
+    background: var(--surface); color: var(--ink); box-shadow: 0 18px 50px -12px rgb(0 0 0 / .45);
+  }
+  .pestanas-extra:popover-open :is(a, button) {
+    flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 48px; padding: 6px 14px; font-size: var(--letra-3); color: var(--ink);
+  }
+  .pestanas-extra:popover-open :is(a, button):hover { background: var(--surface-2); }
+  .pestanas-extra:popover-open [aria-current]:not([aria-current="false"]) { background: var(--accent); color: var(--on-accent); }
+  .mv-arriba { --mv-arriba-alto: var(--alto-nav); }
+}
+
+/* Gatitos y Tinta: la cabecera chorrea tinta hacia abajo, así que las pestañas van en su propio renglón.
+   Llevan !important porque gatitos.css se carga después y trata .pestanas como una píldora dentro de la cabecera. */
+:is([data-estilo="gatitos"], [data-estilo="tinta"]) .pestanas {
+  position: static; border: 0 !important; border-radius: 0 !important; background: transparent; backdrop-filter: none; padding-top: 42px;
+}
+:is([data-estilo="gatitos"], [data-estilo="tinta"]) .pestanas [aria-current]:not([aria-current="false"]) { border: var(--contorno, 0); }
+@media (max-width: 760px) {
+  :is([data-estilo="gatitos"], [data-estilo="tinta"]) .pestanas {
+    position: fixed; padding-top: 6px; background: var(--surface) !important; border-top: var(--contorno, 0) !important;
+  }
+}
+/* La cabecera de estos dos estilos es oscura también en claro: el punto de sincronización usa colores claros. */
+:is([data-estilo="gatitos"], [data-estilo="tinta"]) .barra { --sin-notas: #c9c4d6; --bien: #7cc99a; --cuidado: #f9c393; --riesgo: #f08a6e; }
+.pestanas[hidden] { display: none !important; }
+
+/* ---------- Insignias de la navegación y piezas que flotan ---------- */
+.pestanas .insignia { background: var(--accent); color: var(--on-accent); }
+.pestanas [aria-current]:not([aria-current="false"]) .insignia { background: var(--on-accent); color: var(--accent); }
+.dialogo-pie { flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .pestanas :is(a, button) { position: relative; }
+  .pestanas > :is(a, button) .insignia { position: absolute; top: 2px; left: calc(50% + 6px); }
+  /* En el celular todo lo que flota va por encima de la barra de abajo. */
+  html:has(.pestanas) .toast { bottom: calc(var(--alto-nav) + 14px + env(safe-area-inset-bottom, 0px)); }
+  html:has(.pestanas) main { padding-bottom: calc(var(--alto-nav) + 32px + env(safe-area-inset-bottom, 0px)); }
+}

@@ -35,23 +35,24 @@
       if (a.fondo) document.querySelector('meta[name="theme-color"]').setAttribute("content", a.fondo);
     } catch {}
   </script>
-  <script src="js/apariencia.js?v=0.24.0"></script>
-  <link rel="stylesheet" href="css/temas.css?v=0.24.0">
-  <link rel="stylesheet" href="css/fuentes-sobrio.css?v=0.24.0">
-  <link rel="stylesheet" href="css/movimiento.css?v=0.24.0">
-  <link rel="stylesheet" href="css/estilos.css?v=0.24.0">
-  <link rel="stylesheet" href="css/gatitos.css?v=0.24.0">
-  <script src="js/movimiento.js?v=0.24.0" defer></script>
+  <script src="js/apariencia.js?v=0.25.0"></script>
+  <link rel="stylesheet" href="css/temas.css?v=0.25.0">
+  <link rel="stylesheet" href="css/fuentes-sobrio.css?v=0.25.0">
+  <link rel="stylesheet" href="css/movimiento.css?v=0.25.0">
+  <link rel="stylesheet" href="css/componentes.css?v=0.25.0">
+  <link rel="stylesheet" href="css/estilos.css?v=0.25.0">
+  <link rel="stylesheet" href="css/gatitos.css?v=0.25.0">
+  <script src="js/movimiento.js?v=0.25.0" defer></script>
 </head>
 <body>
   <header class="barra mv-cabecera">
-    <div class="marca"><span class="marca-icono" aria-hidden="true">⌂</span><span class="marca-texto mv-cabecera-titulo">Inicio</span></div>
+    <div class="marca"><span class="marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5.500v-5.500h-5V20H4z"/></svg></span><span class="marca-texto mv-cabecera-titulo">Inicio</span></div>
     <div class="espaciador"></div>
     <button id="boton-actualizar" class="boton fantasma estado-sync mv-presiona" data-estado="sincronizado" title="Traer lo último de tus apps">
       <span class="punto"></span><span class="texto">Al día</span>
     </button>
     <button id="boton-montos" class="boton boton-icono mv-presiona" aria-pressed="false" title="Ocultar montos" aria-label="Ocultar montos"></button>
-    <button id="boton-ajustes" class="boton boton-icono mv-presiona" title="Ajustes" aria-label="Ajustes">⚙︎</button>
+    <button id="boton-ajustes" class="boton boton-icono mv-presiona" title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
   </header>
 
   <main>
@@ -166,7 +167,7 @@
       <div class="dialogo-cuerpo">
         <h2>Peso de hoy <span class="sutil">· Gym</span></h2>
         <label class="campo" style="max-width:200px"><span>Kilos</span><input type="text" name="peso" required inputmode="decimal" autocomplete="off"></label>
-        <p class="ayuda sutil" id="nota-peso" style="font-size:12.5px;margin:0"></p>
+        <p class="ayuda sutil" id="nota-peso" style="font-size:var(--letra-1);margin:0"></p>
         <p class="error-form" id="error-peso"></p>
       </div>
       <div class="dialogo-pie">
@@ -224,7 +225,7 @@
         <p class="info-sync" id="info-sync"></p>
         <div class="botones-fila" id="botones-sync"></div>
       </div>
-      <p class="ayuda" style="color:var(--texto-3);font-size:12px;margin:0">Inicio · versión <span id="version"></span></p>
+      <p class="ayuda" style="color:var(--texto-3);font-size:var(--letra-1);margin:0">Inicio · versión <span id="version"></span></p>
     </div>
     <div class="dialogo-pie"><button type="button" class="boton primario" data-cerrar>Listo</button></div>
   </dialog>
@@ -282,7 +283,7 @@
         </div>
         <label class="campo"><span>Token (fine-grained)</span><input type="password" name="token" required autocomplete="off" spellcheck="false">
           <div class="ayuda" id="ayuda-token">Con permiso <b>Contents: Read and write</b> sobre <code>inicio-datos</code>.</div></label>
-        <p class="ayuda" style="font-size:12.5px;color:var(--texto-3)">Después te pido la contraseña de cifrado.</p>
+        <p class="ayuda" style="font-size:var(--letra-1);color:var(--texto-3)">Después te pido la contraseña de cifrado.</p>
         <p class="error-form" id="error-conectar"></p>
       </div>
       <div class="dialogo-pie">
@@ -300,7 +301,7 @@
         <p class="info-sync" id="texto-contrasena"></p>
         <label class="campo"><span>Contraseña</span><input type="password" name="contrasena" required autocomplete="current-password"></label>
         <label class="campo oculto" id="repetir-contrasena"><span>Repítela</span><input type="password" name="repetir" autocomplete="new-password"></label>
-        <p class="ayuda" style="font-size:12.5px;color:var(--texto-3)">Queda guardada de forma protegida en este dispositivo: no se vuelve a pedir.</p>
+        <p class="ayuda" style="font-size:var(--letra-1);color:var(--texto-3)">Queda guardada de forma protegida en este dispositivo: no se vuelve a pedir.</p>
         <p class="error-form" id="error-desbloquear"></p>
       </div>
       <div class="dialogo-pie">
@@ -310,6 +311,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="js/app.js?v=0.24.0"></script>
+  <script type="module" src="js/app.js?v=0.25.0"></script>
 </body>
 </html>
